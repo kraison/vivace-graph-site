@@ -235,8 +235,10 @@ article[data-section="try"] h2:not(.not-step)::before {
 .chat p { margin: 8px 0; }
 .chat p > em:first-child { color: var(--now); }
 /* Concepts figures (figures/*.svg, inlined by figure-svg) */
-figure.concept { margin: 24px 0; }
-figure.concept svg { width: 100%; height: auto; display: block;
+/* Below 560 px a figure scrolls rather than shrink its labels. */
+figure.concept { margin: 24px 0; overflow-x: auto; }
+figure.concept svg { width: 100%; min-width: 560px; height: auto;
+  display: block;
   font-family: "Iowan Old Style", "Palatino", Georgia, serif; }
 figure.concept figcaption { color: var(--muted); font-size: 15px;
   margin-top: 6px; }

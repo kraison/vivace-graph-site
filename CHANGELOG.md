@@ -158,3 +158,5 @@ Notable changes to the site and its build. Format follows
   so its clean-close check reads the right path.
 - **Part 1's walk** (#6) finds field-3 by walking the fields, not with
   a Prolog query a step before Prolog is introduced.
+- **Figures on phones** (#6) keep a 560 px minimum and scroll within
+  their box, so their labels stay about 12 px instead of 7.

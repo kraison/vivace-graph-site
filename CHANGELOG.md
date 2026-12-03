@@ -7,6 +7,9 @@ Notable changes to the site and its build. Format follows
 
 ### Added
 
+- **Previewing the finished site** (#2): `scripts/serve.sh` serves
+  `public/` at `/vivace-graph/`, with the wordmark's font at its live
+  path from the git-ignored `dev/`.
 - **API and News pages** (#2): the API index lists each package with
   how many of its exported symbols have a docstring, and a package page
   has a field that filters its entries by name in place of an "On this
@@ -70,5 +73,11 @@ Notable changes to the site and its build. Format follows
   API reference under `build/`, runs Hugo into `public/`, and checks
   the result. It records each repository's SHA in
   `build/build-info.sexp`, and two builds of the same SHAs are
-  identical. Placeholder layouts and section pages stand in until the
-  theme (#2) and the written pages (#3).
+  identical. Placeholder section pages stand in until the written
+  pages (#3).
+
+### Fixed
+
+- **Chapter titles** (#2): Org's `~code~` and `=verbatim=` markers no
+  longer show in a chapter's title, sidebar entry or search result,
+  since Hugo prints `#+TITLE` as plain text. URLs are unchanged.

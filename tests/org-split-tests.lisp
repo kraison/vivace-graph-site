@@ -93,3 +93,14 @@ Preface line.~%~%~
     (is (= 1 (length entries)))
     (is (search (format nil "* item~%** not a chapter")
                 (fourth (first entries))))))
+
+(test chapter-titles-drop-code-markers
+  ;; #+TITLE is not Org-rendered, so ~rest.lisp~ would show its tildes.
+  (let ((entries (split-org (format nil "* Part =One=~%~
+                                         ** Chapter 9: The REST API ~
+                                         (~~rest.lisp~~)~%Body.~%~
+                                         ** Keep a~~b and x=y~%Body.~%"))))
+    (is (equal '("Chapter 9: The REST API (rest.lisp)" "Keep a~b and x=y")
+               (mapcar #'first entries)))
+    (is (string= "chapter-9-the-rest-api-rest-lisp" (second (first entries))))
+    (is (search "#+PART: Part One" (fourth (first entries))))))

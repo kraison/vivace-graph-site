@@ -30,7 +30,8 @@ def fig_pipeline():
             "mirrors each and extracts it at a SHA into build/src/; "
             "place-pages, release-notes and a child SBCL per repository "
             "write generated content; Hugo builds public/ from it and the "
-            "hand-written pages; check-site reports what must be fixed.")
+            "hand-written pages and theme; highlight-site colours its Lisp "
+            "and Prolog in place; check-site reports what must be fixed.")
     # inputs
     f.box(20, 30, 170, 58, "site.sexp",
           ["repositories, refs, pages"], kind="note")
@@ -67,15 +68,20 @@ def fig_pipeline():
     f.edge([(700, 253), (730, 253), (730, 228)], end=False)
     f.edge([(700, 325), (730, 325), (730, 253)], end=False)
     f.box(760, 30, 210, 58, "content/, layouts/",
-          ["hand-written, in this repo"], kind="note")
+          ["pages and theme, in this repo"], kind="note")
     f.box(760, 330, 210, 50, "Hugo", ["0.171+, mounts both"],
           kind="live")
     f.edge([(865, 274), (865, 330)])
     f.edge([(970, 59), (982, 59), (982, 355), (970, 355)])
-    # output and checks
+    # output, highlighting and checks
     f.cyl(480, 398, 220, 64, "public/", ["the site, as files"],
           kind="store")
-    f.edge([(865, 380), (865, 430), (700, 430)])
+    f.edge([(760, 355), (730, 355), (730, 414), (700, 414)])
+    f.box(760, 404, 210, 62, "highlight-site",
+          ["spans for Lisp and Prolog,", "rewritten in place"],
+          kind="live")
+    f.edge([(865, 380), (865, 404)], cls="soft")
+    f.edge([(760, 446), (700, 446)])
     f.box(240, 400, 190, 62, "check-site",
           ["words, private repos,", "broken links and anchors"],
           kind="halt")

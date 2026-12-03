@@ -165,6 +165,13 @@ when that drawer has no :CUSTOM_ID:."
                                          (aref groups 0))))
                  (unless (string= title "") (return title)))))))
 
+(defun strip-code-markers (text)
+  "TEXT without Org's ~code~ and =verbatim= markers, for titles that
+Hugo prints as plain text.  A ~ or = inside a word stays."
+  (cl-ppcre:regex-replace-all
+   "(?<![^\\s(\\[{\"'])([~=])(\\S|\\S.*?\\S)\\1(?![^\\s)\\]}.,:;!?\"'-])"
+   text "\\2"))
+
 (defun split-with-chapters (lines)
   "Split LINES, which include a `** ` heading, into entries.  The index
 entry comes first when the preface is not blank; chapters follow with
@@ -208,13 +215,13 @@ weights 1, 2 and so on."
                (setf skip nil)))
             ((eql level 1)
              (finish-chapter)
-             (setf part (heading-text line)
+             (setf part (strip-code-markers (heading-text line))
                    part-content nil
                    skip :after-heading))
             ((eql level 2)
              (finish-chapter)
              (setf chapter
-                   (list :title (heading-text line)
+                   (list :title (strip-code-markers (heading-text line))
                          :part part
                          :prefix (nreverse part-content)
                          :lines nil))

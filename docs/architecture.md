@@ -1,6 +1,6 @@
 # vivace-graph-site architecture
 
-Drawn from `site-build-1` at 2026-12-03. The figure is an SVG drawn by
+Drawn from `look-2` at 2026-12-03. The figure is an SVG drawn by
 `docs/architecture/figures.py`, with every box placed by hand, using
 the shared helpers in `svgfig.py` (vendored from the diagrams skill, by
 way of kraison/vivace-graph). When a change alters what the figure
@@ -17,7 +17,8 @@ this one; `build/` and `public/` are generated and never committed.
 each and extracts it at a SHA into build/src/; place-pages,
 release-notes and a child SBCL per repository write generated content;
 Hugo builds public/ from it and the hand-written pages; check-site
-reports what must be fixed.](architecture/pipeline.svg)
+reports what must be fixed; highlight-site colours the code in public/
+before the checks.](architecture/pipeline.svg)
 
 `scripts/build.sh` checks Hugo's version and runs `vgsite:build`
 (`src/build.lisp`), which goes through these steps in order:
@@ -43,11 +44,19 @@ reports what must be fixed.](architecture/pipeline.svg)
   SBCL per repository loads its systems from `build/src/` and writes
   one page per package, listing every exported symbol, documented or
   not.
-- **Hugo** mounts the hand-written `content/` and `static/` beside the
-  generated `build/content/` and `build/static/`, and writes `public/`.
+- **Hugo** mounts the hand-written `content/`, `static/` and `data/`
+  beside the generated `build/content/`, `build/static/` and
+  `build/data/` (each repository's SHA, for the footer), lays the pages
+  out with the theme in `layouts/` and `assets/`, and writes `public/`
+  with `index.json`, the search index.
+- **Highlighting** (`src/highlight.lisp`). `highlight-site` wraps the
+  tokens of every Lisp and Prolog block in `public/` in `hl-*` spans,
+  and rewrites Org code blocks without Hugo's inline colours. Hugo's
+  own highlighting is off, so the theme colours all code.
 - **Checks** (`src/checks.lisp`). `check-site` reads `public/` for words
   from the lists in `$VGSITE_WORDS`, kept outside this repository,
   links to kraison repositories that are not public, and broken
   internal links and anchors. The build also refuses a site with no
   home page, since Hugo only warns when it finds no layouts.
-  `build/build-info.sexp` records each repository's SHA.
+  It reads `index.json` for the words as well. `build/build-info.sexp`
+  records each repository's SHA.

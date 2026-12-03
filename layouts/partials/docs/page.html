@@ -3,7 +3,8 @@
        package has a filter instead: one has 812 entries. */ -}}
 {{- $package := and (eq .Section "api") (not .IsSection) }}
 <div class="docs">
-  {{ partial "docs/sidebar.html" . }}
+  {{- /* The article first, for keyboards and screen readers; the grid
+         puts the sidebar on its left. */}}
   <article{{ if and .File (eq .File.Ext "org") }} class="org"{{ end }}>
     {{ partial "docs/crumbs.html" . }}
     {{- with .Params.part }}
@@ -21,6 +22,7 @@
     {{ partial "docs/source.html" . }}
     {{ partial "docs/prevnext.html" . }}
   </article>
+  {{ partial "docs/sidebar.html" . }}
   {{- if not $package }}
   <nav class="margin" aria-label="On this page" data-toc hidden></nav>
   {{- end }}

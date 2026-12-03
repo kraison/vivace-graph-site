@@ -1,0 +1,13 @@
+{{- /* {{< figure-svg name="NAME" caption="…" >}}: figures/NAME.svg inlined,
+       so its fg-* classes take the theme's light and dark colours
+       (assets/css/site.css).  A missing figure fails the build. */ -}}
+{{- $path := printf "figures/%s.svg" (.Get "name") }}
+{{- if not (fileExists $path) }}
+  {{- errorf "figure-svg: no %s" $path }}
+{{- end }}
+<figure class="concept">
+  {{ readFile $path | safeHTML }}
+  {{- with .Get "caption" }}
+  <figcaption>{{ . }}</figcaption>
+  {{- end }}
+</figure>

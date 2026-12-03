@@ -1,0 +1,31 @@
+<svg viewBox="0 0 640 230" role="img" aria-label="A timeline from January to May. Pump-7 was located in field-3 from sometime in early January to 15 March, a claim now replaced and kept; from 15 March it is located in the depot. A line at 1 February reads field-3. On the inspected-on line, a ring in April marks a search that found nothing.">
+  <!-- Hand-placed: months 100 px apart from x 120 (1 January); 15 March
+       at x 365.  Rows at y 52 (located-in) and y 122 (inspected-on). -->
+  <defs>
+    <linearGradient id="rev-fade" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" class="fg-fade-0"/>
+      <stop offset="1" class="fg-fade-1"/>
+    </linearGradient>
+  </defs>
+  <text class="fg-row" x="0" y="57">located-in</text>
+  <text class="fg-row" x="0" y="127">inspected-on</text>
+  <line class="fg-rule" x1="120" y1="52" x2="620" y2="52"/>
+  <line class="fg-rule" x1="120" y1="122" x2="620" y2="122"/>
+  <rect x="120" y="40" width="40" height="24" fill="url(#rev-fade)"/>
+  <rect class="fg-was" x="160" y="40" width="205" height="24" rx="3"/>
+  <text class="fg-in" x="172" y="57">field-3</text>
+  <rect class="fg-now" x="367" y="40" width="253" height="24" rx="3"/>
+  <text class="fg-in" x="379" y="57">depot</text>
+  <text class="fg-side" x="122" y="32">sometime in early January</text>
+  <text class="fg-side" x="367" y="82">replaced 15 March; the old claim is kept</text>
+  <line class="fg-asof" x1="220" y1="40" x2="220" y2="178"/>
+  <text class="fg-asof-t" x="226" y="172">on 1 February: field-3</text>
+  <circle class="fg-absent" cx="485" cy="122" r="9"/>
+  <text class="fg-absent-t" x="501" y="127">searched; none found</text>
+  <line class="fg-axis" x1="120" y1="192" x2="620" y2="192"/>
+  <text class="fg-month" x="120" y="212">January</text>
+  <text class="fg-month" x="220" y="212">February</text>
+  <text class="fg-month" x="320" y="212">March</text>
+  <text class="fg-month" x="420" y="212">April</text>
+  <text class="fg-month" x="520" y="212">May</text>
+</svg>

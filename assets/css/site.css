@@ -232,6 +232,34 @@ article[data-section="try"] h2::before { content: counter(step);
 .chat { margin: 16px 0; padding: 10px 16px; border-left: 2px solid var(--now); }
 .chat p { margin: 8px 0; }
 .chat p > em:first-child { color: var(--now); }
+/* Concepts figures (figures/*.svg, inlined by figure-svg) */
+figure.concept { margin: 24px 0; }
+figure.concept svg { width: 100%; height: auto; display: block;
+  font-family: "Iowan Old Style", "Palatino", Georgia, serif; }
+figure.concept figcaption { color: var(--muted); font-size: 15px;
+  margin-top: 6px; }
+.fg-box { fill: var(--code); stroke: var(--staff); }
+.fg-kind, .fg-part, .fg-row, .fg-side, .fg-month { fill: var(--muted);
+  font-style: italic; font-size: 14px; }
+.fg-month { font-style: normal; font-size: 13px; }
+.fg-key, .fg-rel, .fg-in { font-family: Menlo, "SF Mono", Consolas,
+  monospace; font-size: 14px; }
+.fg-key, .fg-val { fill: var(--ink); }
+.fg-val { font-size: 15px; }
+.fg-rel { fill: var(--now); }
+.fg-in { fill: var(--paper); font-size: 13px; }
+.fg-edge { stroke: var(--now); stroke-width: 1.5; }
+.fg-head { fill: var(--now); }
+.fg-rule, .fg-axis { stroke: var(--staff); stroke-width: 1; }
+.fg-axis { stroke: var(--ink); }
+.fg-was { fill: var(--was); }
+.fg-now { fill: var(--now); }
+.fg-fade-0 { stop-color: var(--was); stop-opacity: 0; }
+.fg-fade-1 { stop-color: var(--was); stop-opacity: 1; }
+.fg-asof { stroke: var(--derived); stroke-width: 1; stroke-dasharray: 3 4; }
+.fg-asof-t { fill: var(--derived); font-style: italic; font-size: 14px; }
+.fg-absent { fill: none; stroke: var(--absent); stroke-width: 1.5; }
+.fg-absent-t { fill: var(--absent); font-style: italic; font-size: 14px; }
 .prevnext { display: flex; gap: 24px; margin-top: 24px; padding-top: 14px;
   border-top: 1px solid var(--staff); font-size: 16px; }
 .prevnext .next { margin-left: auto; text-align: right; }

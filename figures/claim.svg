@@ -1,0 +1,26 @@
+<svg viewBox="0 0 640 214" role="img" aria-label="A claim: subject pump-7, a pump; relation located-in; object field-3, a field. Its source is the survey team, its standing observed, it has held from 10 January, and the store recorded it on 12 January.">
+  <!-- Hand-placed (docs/superpowers/specs/2026-12-03-written-pages-design.md):
+       subject x 20..190, object x 450..620, the relation between at y 68;
+       the four properties in columns of 155 from x 20, under a rule at y 140. -->
+  <rect class="fg-box" x="20" y="40" width="170" height="56" rx="4"/>
+  <text class="fg-kind" x="34" y="62">pump</text>
+  <text class="fg-key" x="34" y="84">pump-7</text>
+  <rect class="fg-box" x="450" y="40" width="170" height="56" rx="4"/>
+  <text class="fg-kind" x="464" y="62">field</text>
+  <text class="fg-key" x="464" y="84">field-3</text>
+  <line class="fg-edge" x1="190" y1="68" x2="442" y2="68"/>
+  <path class="fg-head" d="M450 68 l-10 -5 v10 z"/>
+  <text class="fg-rel" x="320" y="58" text-anchor="middle">located-in</text>
+  <text class="fg-part" x="105" y="116" text-anchor="middle">subject</text>
+  <text class="fg-part" x="320" y="88" text-anchor="middle">relation</text>
+  <text class="fg-part" x="535" y="116" text-anchor="middle">object</text>
+  <line class="fg-rule" x1="20" y1="140" x2="620" y2="140"/>
+  <text class="fg-part" x="20" y="166">source</text>
+  <text class="fg-val" x="20" y="190">survey</text>
+  <text class="fg-part" x="175" y="166">standing</text>
+  <text class="fg-val" x="175" y="190">observed</text>
+  <text class="fg-part" x="330" y="166">when it was so</text>
+  <text class="fg-val" x="330" y="190">10 January on</text>
+  <text class="fg-part" x="485" y="166">when it was recorded</text>
+  <text class="fg-val" x="485" y="190">12 January on</text>
+</svg>

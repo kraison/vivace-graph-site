@@ -471,3 +471,23 @@ up to its closing tag of the same name; \"\" when there is none."
                                (uiop:native-namestring alpha))
                   page))
       (is-false (search (git-in beta "rev-parse" "HEAD") page)))))
+
+(defparameter *demo-figure*
+  (concatenate 'string "<svg viewBox=\"0 0 10 10\">"
+               "<circle class=\"fg-now\" r=\"4\"/></svg>")
+  "A figure for the figure-svg test.")
+
+(test figure-svg-inlines-the-figure
+  ;; Inline, so the figure's classes follow the site's light and dark
+  ;; tokens (written-pages plan, Task 10).
+  (with-build-fixture (root alpha beta cache
+                       :files `(("figures/demo.svg" . ,*demo-figure*))
+                       :pages (demo-pages
+                               (concatenate
+                                'string "{{< figure-svg name=\"demo\" "
+                                "caption=\"A dot.\" >}}")))
+    (vgsite:build :root root :cache cache :words nil)
+    (let ((figure (html-section (public-text root "demo/index.html")
+                                "concept")))
+      (is (search "<circle class=\"fg-now\"" figure))
+      (is (search "<figcaption>A dot.</figcaption>" figure)))))

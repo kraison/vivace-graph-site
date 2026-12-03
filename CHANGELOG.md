@@ -7,6 +7,11 @@ Notable changes to the site and its build. Format follows
 
 ### Added
 
+- **Concepts, pages 5-7, and figures** (#3): what a fact carries,
+  what it knew and when, and working with a model. Two hand-placed
+  figures, a claim's parts and a belief revised over time, are inlined
+  by a `figure-svg` shortcode, so they take the theme's light and dark
+  colours.
 - **Concepts, pages 1-4** (#3): the graph and its questions, rules
   that run both ways, every conclusion explained, and an ontology kept
   at commit, written without Lisp, each ending with where to read more.

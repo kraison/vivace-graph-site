@@ -288,3 +288,12 @@ pathname.  REL-PATH must be a relative Unix path string."
                                    :CUSTOM_ID: detail")
                       one))
           (is (search "[[/site/docs/guide/][the guide]]" two)))))))
+
+(test literal-percent-in-a-file-name
+  ;; a%2520b.md names the file a%20b.md: decode once, not twice.
+  (let ((published (make-hash-table :test 'equal)))
+    (setf (gethash "lib:docs/a%20b.md" published) "/site/ab/")
+    (is (equal "[x](/site/ab/)"
+               (rewrite-links "[x](a%2520b.md)" :markdown
+                              (make-resolver nil "lib" "sha"
+                                             "docs/index.md" published))))))

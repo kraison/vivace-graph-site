@@ -80,3 +80,16 @@ Preface line.~%~%~
     (is (search (format nil "** Sub~%:PROPERTIES:~%:CUSTOM_ID: sub")
                 body))
     (is (search "Intro." body))))
+
+(test headings-in-blocks-ignored
+  ;; Lines that look like headings inside a block are code, not
+  ;; headings: no ids, no parts, no chapters.
+  (let* ((text (format nil "** Chapter~%#+begin_src sh~%* item~%~
+                            ** not a chapter~%#+end_src~%Text.~%"))
+         (ided (add-heading-ids text))
+         (entries (split-org ided)))
+    (is (= 1 (length (cl-ppcre:all-matches-as-strings ":CUSTOM_ID:"
+                                                        ided))))
+    (is (= 1 (length entries)))
+    (is (search (format nil "* item~%** not a chapter")
+                (fourth (first entries))))))

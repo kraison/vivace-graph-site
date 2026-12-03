@@ -86,3 +86,9 @@
                                #\Tab #\Tab #\Tab #\Tab #\Tab #\Tab)
                        :type "tsv")
     (is (equal '(("hostalpha" :word)) (load-words (list tsv))))))
+
+(test bad-escape-is-a-problem
+  ;; %E9 and %FF are not UTF-8: a problem to report, not a crash.
+  (let ((problems (checked-fixture "bad-escape")))
+    (is (some (lambda (p) (search "broken link" p)) problems))
+    (is (some (lambda (p) (search "missing anchor" p)) problems))))

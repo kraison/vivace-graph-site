@@ -5,7 +5,7 @@ as docs/architecture/svgfig.py, beside its figures.py, so the figures
 rebuild from the repo alone.  Change the canonical copy, then copy it
 into each repo; never edit a repo's copy in place.
 
-Version 1, 2026-11-28 (first used by kraison/argus docs/architecture).
+Version 1, 2026-11-28.
 Python 3, standard library only.
 
 A figure is a Fig: boxes, cylinders, entities and edges at coordinates
@@ -19,7 +19,7 @@ def e(s):
     return html.escape(s, quote=True)
 
 
-# The house palette: argus's page tokens.  A repo with its own UI
+# The house palette: an application's page tokens.  A repo with its own UI
 # palette passes its own to css(); keep the token names.
 LIGHT = {"paper": "#e9ecee", "surface": "#f7f9fa", "sunk": "#dfe4e7",
          "ink": "#131b21", "muted": "#56666f", "line": "#79868e",

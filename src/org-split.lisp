@@ -42,9 +42,6 @@ LINE is not a heading.  Leading and trailing whitespace is trimmed."
       (string-trim '(#\Space #\Tab #\Return)
                    (subseq line (1+ level))))))
 
-(defun chapter-heading-p (line)
-  "True when LINE is a `** ` chapter heading, not a part or subsection."
-  (eql 2 (heading-level line)))
 
 (defun promote-heading (line)
   "Remove one asterisk from heading LINE, leaving a non-heading alone."
@@ -104,18 +101,40 @@ line vector LINES, or NIL.  It stops at the drawer's :END: line."
              (t (let ((id (custom-id-of-line line)))
                   (when id (return id)))))))
 
+(defun block-delimiter (line)
+  "Return :BEGIN or :END when LINE opens or closes an Org block
+(#+begin_src, #+end_example and the like), else NIL."
+  (cond ((cl-ppcre:scan "(?i)^[ \\t]*#\\+begin_" line) :begin)
+        ((cl-ppcre:scan "(?i)^[ \\t]*#\\+end_" line) :end)))
+
+(defun heading-levels (lines)
+  "Return a vector with each of LINES' heading level, or NIL.  A line
+inside a block, or one delimiting it, is never a heading: a `* ` line
+in a code block is code."
+  (let ((in-block nil))
+    (map 'vector
+         (lambda (line)
+           (let ((delimiter (block-delimiter line)))
+             (prog1 (and (not in-block) (not delimiter)
+                         (heading-level line))
+               (case delimiter
+                 (:begin (setf in-block t))
+                 (:end (setf in-block nil))))))
+         lines)))
+
 (defun add-heading-ids (text)
   "Insert a :CUSTOM_ID: drawer under every heading in TEXT, and return
 the new text.  Slugs are unique: a repeated heading gains -2, -3.  The
 trap: a heading that already has a property drawer is left alone, even
 when that drawer has no :CUSTOM_ID:."
   (let* ((lines (coerce (text-lines text) 'vector))
+         (levels (heading-levels lines))
          (count (length lines))
          (used (make-hash-table :test #'equal))
          (out '()))
     ;; Reserve ids that existing drawers already claim before generating.
     (loop for i from 0 below count
-          when (and (heading-level (aref lines i))
+          when (and (aref levels i)
                     (< (1+ i) count)
                     (property-drawer-start-p (aref lines (1+ i))))
             do (let ((id (drawer-custom-id lines (1+ i))))
@@ -124,7 +143,7 @@ when that drawer has no :CUSTOM_ID:."
       (loop for i from 0 below count
             for line = (aref lines i)
             do (emit line)
-               (when (heading-level line)
+               (when (aref levels i)
                  (unless (and (< (1+ i) count)
                               (property-drawer-start-p
                                (aref lines (1+ i))))
@@ -158,7 +177,8 @@ weights 1, 2 and so on."
         ;; A part or chapter heading leaves the page, so the property
         ;; drawer right under it goes too: :AFTER-HEADING, then
         ;; :IN-DRAWER until its :END:.
-        (skip nil))
+        (skip nil)
+        (levels (coerce (heading-levels (coerce lines 'vector)) 'list)))
     (labels
         ((finish-chapter ()
            (when chapter
@@ -176,7 +196,7 @@ weights 1, 2 and so on."
                      chapters)
                (setf chapter nil)))))
       (dolist (line lines)
-        (let ((level (heading-level line)))
+        (let ((level (pop levels)))
           (when (and (eq skip :after-heading)
                      (not (property-drawer-start-p line)))
             (setf skip nil))
@@ -235,6 +255,6 @@ part heading is folded into the following chapters' bodies as a
 #+PART: line, never a page.  The trap: TEXT with no `** ` heading is
 one page, slug _index, not zero."
   (let ((lines (text-lines text)))
-    (if (some #'chapter-heading-p lines)
+    (if (find 2 (heading-levels (coerce lines 'vector)))
         (split-with-chapters lines)
         (list (list (org-title lines) "_index" 0 text)))))

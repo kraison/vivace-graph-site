@@ -312,8 +312,10 @@ must key entries as \"<repo>:<path>\" or they fall back to GitHub."
                      (repo (repo-name repo))
                      (string repo)))
         (base-segs (source-dir-segments source-file)))
+    ;; PATH arrives decoded (RESOLVE-RELATIVE-TARGET); decoding again
+    ;; would turn a file named a%20b.md into a b.md.
     (lambda (path)
-      (let* ((resolved (normalize-repo-path base-segs (percent-decode path)))
+      (let* ((resolved (normalize-repo-path base-segs path))
              (key (format nil "~A:~A" repo-name resolved)))
         (or (gethash key published)
             (format nil "https://github.com/kraison/~A/blob/~A/~A"

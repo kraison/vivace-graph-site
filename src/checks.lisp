@@ -104,7 +104,10 @@ This path decoder handles UTF-8 bytes, not form-encoded plus signs."
                        (sb-ext:string-to-octets (string char)
                                                 :external-format :utf-8)
                        do (vector-push-extend byte bytes))))
-    (sb-ext:octets-to-string bytes :external-format :utf-8)))
+    ;; An escape that is not UTF-8 (%E9) is a link to report, not a
+    ;; reason to stop: decode it as U+FFFD.
+    (sb-ext:octets-to-string bytes :external-format
+                             '(:utf-8 :replacement #\Replacement_Character))))
 
 (defun resolve-site-path (public-dir page path)
   "Resolve PATH from PAGE under PUBLIC-DIR and return a file or NIL.

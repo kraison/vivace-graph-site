@@ -48,7 +48,8 @@ home page links to a page that does not exist."
           :pages ((\"README.md\" :section \"libraries/alpha\"
                                  :slug \"_index\" :title \"alpha\")
                   (\"docs/a.md\" :section \"libraries/alpha\"))
-          :changelog \"CHANGELOG.md\")
+          :changelog \"CHANGELOG.md\"
+          :api (:systems (\"alpha-sample\") :packages (\"ALPHA-SAMPLE\")))
          (:name \"beta\" :url ~S :ref \"main\"
           :pages ((\"README.md\" :section \"libraries/beta\"
                                  :slug \"_index\" :title \"beta\")))))"
@@ -71,7 +72,16 @@ directories are ALPHA and BETA, and CACHE to an empty fetch cache."
            `(("README.md" . ,(format nil "# alpha~%~%Read [a](docs/a.md).~%"))
              ("docs/a.md" . ,(format nil "# A~%~%Back to [b](../README.md).~%"))
              ("CHANGELOG.md"
-              . ,(format nil "# Changelog~%~%## [Unreleased]~%~%- New.~%"))))
+              . ,(format nil "# Changelog~%~%## [Unreleased]~%~%- New.~%"))
+             ;; A system for the API reference's child image to load.
+             ("alpha-sample.asd"
+              . "(defsystem \"alpha-sample\" :components ((:file \"sample\")))
+")
+             ("sample.lisp"
+              . "(defpackage #:alpha-sample (:use #:cl) (:export #:greet))
+(in-package #:alpha-sample)
+(defun greet (name) \"Return a greeting for NAME.\" (list :hello name))
+")))
           (init-build-repo
            ,beta
            `(("README.md" . ,(format nil "# beta~%~%Hello.~%"))))
@@ -103,7 +113,12 @@ directories are ALPHA and BETA, and CACHE to an empty fetch cache."
       (is-true (probe-file (public-file root "libraries/alpha/a/index.html")))
       (is-true (probe-file (public-file root "libraries/beta/index.html")))
       (is-true (probe-file
-                (public-file root "news/releases/alpha/index.html"))))))
+                (public-file root "news/releases/alpha/index.html")))
+      ;; The API reference, from alpha's system loaded in a child SBCL.
+      (let ((api (public-file root "api/alpha-sample/index.html")))
+        (is-true (probe-file api))
+        (is (search "Return a greeting for NAME."
+                    (uiop:read-file-string api)))))))
 
 (test build-records-shas
   (with-build-fixture (root alpha beta cache)

@@ -45,7 +45,10 @@ all in ALLOWED.  WHERE names the form in the message."
     value))
 
 (defun glob-p (source)
-  (find #\* source))
+  "True when SOURCE holds a wildcard that page placement expands: * or
+{a,b} (see WILDCARD-SEGMENT-P in content.lisp)."
+  (or (find #\* source)
+      (and (find #\{ source) (find #\} source))))
 
 (defun parse-page (form repo-name)
   (unless (and (consp form) (stringp (first form)))

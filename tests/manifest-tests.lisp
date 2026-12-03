@@ -73,3 +73,13 @@
   (with-temp-file (path "#.(cl:setf vgsite-tests::*read-eval-probe* cl:t)")
     (signals manifest-error (read-manifest path))
     (is (null *read-eval-probe*))))
+
+(test brace-glob-has-no-default-slug
+  ;; A {a,b} source is a glob, so each match gets its own slug later.
+  (with-temp-file (path "(:base-url \"https://e.org/\"
+                          :repos ((:name \"a\" :url \"u\" :ref \"r\"
+                                   :pages ((\"docs/{x,y}.md\"
+                                            :section \"s\")))))")
+    (is (null (page-spec-slug
+               (first (repo-pages (first (site-repos
+                                          (read-manifest path))))))))))

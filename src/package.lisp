@@ -20,4 +20,8 @@
    #:add-heading-ids
    #:split-org
    ;; checks
-   #:load-words #:check-site))
+   #:load-words #:check-site
+   ;; apiref
+   #:generate-api
+   #:apiref-error
+   #:escape-markdown))

@@ -21,3 +21,6 @@ Notable changes to the site and its build. Format follows
   forbidden words (from a list kept outside the repository), links to
   private kraison repositories, broken internal links and missing
   anchors. `load-words` reads the list, and skips a TSV's header row.
+- **The API reference generator** (#1): a child SBCL loads each
+  repository's systems and writes one Markdown page per package, with
+  each symbol's kind, lambda list and escaped docstring.

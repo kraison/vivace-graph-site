@@ -27,3 +27,7 @@ build's plan is `docs/superpowers/plans/2026-12-03-site-build.md`.
 - **Hugo 0.171 or later.** Its security policy must allow `text/org`
   content, which `hugo.toml` sets.
 - **Lisp:** spaces only, never tabs, and 80 columns at most.
+- **All tests share one package, `vgsite-tests`,** so a helper `defun`
+  or test with a name another file already uses silently replaces the
+  first. Grep `tests/` before naming one: two files' `make-temp-dir` once
+  broke five fetch tests.

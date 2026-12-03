@@ -13,7 +13,8 @@ docs into Hugo content, and checks the site Hugo builds."
                (:file "manifest")
                (:file "fetch")
                (:file "org-split")
-               (:file "checks"))
+               (:file "checks")
+               (:file "apiref"))
   :in-order-to ((test-op (test-op "vgsite/tests"))))
 
 (defsystem "vgsite/tests"
@@ -26,7 +27,8 @@ docs into Hugo content, and checks the site Hugo builds."
                (:file "manifest-tests")
                (:file "fetch-tests")
                (:file "org-split-tests")
-               (:file "checks-tests"))
+               (:file "checks-tests")
+               (:file "apiref-tests"))
   :perform (test-op (op c)
              (unless (symbol-call :fiveam :run!
                                   (find-symbol "VGSITE-TESTS"

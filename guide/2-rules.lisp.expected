@@ -1,0 +1,19 @@
+;;; step: start
+"/tmp/vivace-try/rules/system/"
+;;; step: schema
+#<graph-db::graph :farm #P"/tmp/vivace-try/rules/farm/">
+;;; step: fact
+:stored
+;;; step: check
+("located-in" "flooded")
+;;; step: store
+:stored
+;;; step: forward
+t
+;;; step: arrive
+(("pump-7" "at-risk"))
+;;; step: why
+(:rule "rule/at-risk" "1" :because (("flooded" "sensor-12" :observed) ("located-in" "survey" :observed)))
+;;; step: close
+#<graph-db::graph :farm #P"/tmp/vivace-try/rules/farm/">
+nil

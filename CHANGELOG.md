@@ -7,6 +7,10 @@ Notable changes to the site and its build. Format follows
 
 ### Added
 
+- **Try it, part 2: rules that act** (#3): the home page's loop at an
+  SBCL prompt. A rule's text is checked and stored, forward rules are
+  turned on, a fact arrives and the conclusion appears unasked, and
+  `premises-of` says why.
 - **Try it, part 1: the graph** (#3): a small irrigation network
   defined, stored in one transaction, walked, queried in Prolog, given
   a tabled recursive rule, searched for a shortest path and looked up

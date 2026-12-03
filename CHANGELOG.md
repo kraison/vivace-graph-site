@@ -7,6 +7,12 @@ Notable changes to the site and its build. Format follows
 
 ### Added
 
+- **The guide's install and its check** (#3): `content/try/` opens
+  with the install (SBCL, Quicklisp, the five repositories at the
+  build's commits, the first load). `scripts/check-guide.sh` runs the
+  guide from nothing, in a fresh Debian container or here with a
+  throwaway home, running each install step's own text from
+  `guide/install.sh`.
 - **The guide's shortcodes** (#3):
   - `guide` puts a named step of a script under `guide/` on a page;
   - `guide-output` puts the output that step prints;

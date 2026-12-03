@@ -152,3 +152,7 @@ Notable changes to the site and its build. Format follows
   page scrolls sideways at 375 px.
 - **The chat shortcode** (#3) renders its Markdown itself; called with
   `{{% %}}`, its HTML went back through Markdown and was dropped.
+- **Part 3's check** (#6) stops the memory server through cl-mcp's own
+  `disconnect` with a minute's grace, instead of an internal accessor
+  and an unbounded wait, and first confirms the store is marked open,
+  so its clean-close check reads the right path.

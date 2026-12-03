@@ -74,10 +74,8 @@ parsed result and its JSON text, or fail if the server refused."
     (dolist (e env)
       (let ((at (position #\= e)))
         (setf (uiop:getenv (subseq e 0 at)) (subseq e (1+ at)))))
-    (let* ((client (cl-mcp.client:make-client :command (list script)))
-           (process nil))
+    (let ((client (cl-mcp.client:make-client :command (list script))))
       (cl-mcp.client:connect client)
-      (setf process (cl-mcp.client::client-process client))
       (unwind-protect
            (let ((tools (mapcar (lambda (tool) (getf tool :name))
                                 (cl-mcp.client:list-tools client))))
@@ -145,10 +143,13 @@ parsed result and its JSON text, or fail if the server refused."
                (declare (ignore rows))
                (check "the query lists field-3 and the depot"
                       (and (search "\"field-3\"" text)
-                           (search "\"depot\"" text)))))
-        (cl-mcp.client:disconnect client)
-        (when process
-          (uiop:wait-process process)))
+                           (search "\"depot\"" text))))
+             ;; So the clean-close check below reads the right path.
+             (check "the store is marked open while the server runs"
+                    (probe-file (merge-pathnames ".dirty" store))))
+        ;; EOF to the server, which closes its store and exits; a
+        ;; minute's grace, then cl-mcp stops it (leaving .dirty).
+        (cl-mcp.client:disconnect client :timeout 60))
       (check "the store is closed cleanly"
              (not (probe-file (merge-pathnames ".dirty" store)))))))
 

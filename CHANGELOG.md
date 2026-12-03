@@ -7,6 +7,11 @@ Notable changes to the site and its build. Format follows
 
 ### Added
 
+- **The home page** (#2): mockup E's intro, the five-step loop between
+  a model and the engine, what the engine does, the ways in and the
+  libraries. Its words live in `data/home.toml`. A way in appears once
+  its page exists, and a library added to `site.sexp` is listed with
+  the first sentence of its page unless `home.toml` gives its line.
 - **The theme's frame** (#2): every page has mockup E's header (the
   Neuropol wordmark, the nav, the theme switch) and a footer naming the
   commit each repository was built from. A nav entry appears only once

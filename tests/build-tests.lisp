@@ -236,3 +236,39 @@ PAGES is passed to WRITE-BUILD-ROOT."
       (is (search "(<span class=\"hl-d\">defun</span> f" md))
       (is (search "(<span class=\"hl-d\">defun</span> g" org))
       (is-false (search "style=" org)))))
+
+;;; The home page (theme plan, Task 2).
+
+(defun html-section (html class)
+  "The inside of HTML's first element whose class attribute is CLASS,
+up to its closing tag of the same name; \"\" when there is none."
+  (let ((groups (nth-value
+                 1 (cl-ppcre:scan-to-strings
+                    (format nil "(?s)<(\\w+) class=\"~A\"[^>]*>(.*?)</\\1>"
+                            class)
+                    html))))
+    (if groups (aref groups 1) "")))
+
+(test home-has-the-loop
+  (with-build-fixture (root alpha beta cache)
+    (vgsite:build :root root :cache cache :words nil)
+    (let ((home (public-text root "index.html")))
+      (is (= 5 (cl-ppcre:count-matches "<li class=\"step\">" home)))
+      (is (search "class=\"return\"" home))
+      ;; The loop's rule goes through the highlighter.
+      (is (search "(<span class=\"hl-d\">&lt;-</span>" home)))))
+
+(test home-lists-libraries
+  (with-build-fixture (root alpha beta cache)
+    (vgsite:build :root root :cache cache :words nil)
+    (let ((libs (html-section (public-text root "index.html") "libs")))
+      (is (search ">alpha</a>" libs))
+      (is (search ">beta</a>" libs)))))
+
+(test home-ways-only-to-pages-that-exist
+  (with-build-fixture (root alpha beta cache
+                       :pages `(("try/_index.md" . ,*try-page*)))
+    (vgsite:build :root root :cache cache :words nil)
+    (let ((ways (html-section (public-text root "index.html") "ways")))
+      (is (search "Try it</h2>" ways))
+      (is-false (search "Concepts</h2>" ways)))))

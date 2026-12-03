@@ -1,0 +1,8 @@
+<section class="does" aria-label="What the engine does">
+  {{- range . }}
+  <div>
+    <h3>{{ .title }}</h3>
+    <p>{{ .text | markdownify }}</p>
+  </div>
+  {{- end }}
+</section>

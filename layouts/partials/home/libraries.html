@@ -1,0 +1,18 @@
+{{- /* Every page under libraries/, each with its line from home.toml or
+       the first sentence of its page. */ -}}
+{{- $lines := . }}
+{{- with site.GetPage "/libraries" }}
+<div class="libs">
+  <h2>Libraries</h2>
+  <dl>
+    {{- range .Pages.ByTitle }}
+    <dt><a href="{{ .RelPermalink }}">{{ .Title }}</a></dt>
+    {{- $line := index $lines .Title }}
+    {{- if not $line }}
+      {{- $line = index (findRE `^[^.!?]*[.!?]?` (.Summary | plainify) 1) 0 }}
+    {{- end }}
+    <dd>{{ $line }}</dd>
+    {{- end }}
+  </dl>
+</div>
+{{- end }}

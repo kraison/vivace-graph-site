@@ -1,0 +1,12 @@
+{{- /* Only the ways whose page exists, so no link is broken. */ -}}
+<div class="ways">
+  {{- range . }}
+    {{- $way := . }}
+    {{- with site.GetPage .page }}
+  <a href="{{ .RelPermalink }}">
+    <h2>{{ $way.title }}</h2>
+    <p>{{ $way.text }}</p>
+  </a>
+    {{- end }}
+  {{- end }}
+</div>

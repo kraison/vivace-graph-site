@@ -1,0 +1,98 @@
+# The home page's words, from mockup E (chosen 2026-12-03).  The pages
+# of vivace-graph-site#3 may change the words; the layouts read this
+# shape.  Inline text is Markdown.
+
+title = "An expert system with a graph database inside"
+intro = [
+  """VivaceGraph is a graph database, a Prolog engine and a production \
+  system in one Common Lisp library. It reasons backward and forward \
+  over facts that carry their sources, acts on what it derives, and can \
+  say why it concluded anything.""",
+  """Give it to a language model as a memory, or as the symbolic half \
+  that checks the model's logic and runs it.""",
+]
+
+[loop]
+title = "A model and the engine, working together"
+return = "The model reads the why, and its next proposal starts from it."
+
+[[loop.steps]]
+title = "A model proposes a rule"
+said = "“A pump standing in a flooded field is at risk.”"
+code = """(<- (at-risk ?pump)
+    (located-in ?pump ?field)
+    (flooded ?field))"""
+
+[[loop.steps]]
+title = "The engine checks it"
+checks = [
+  "compiles",
+  "reads only located-in and flooded",
+  "changes nothing outside its conclusion",
+  "stays within its inference budget",
+]
+verdict = "Accepted, 9 February"
+
+[[loop.steps]]
+title = "A fact arrives"
+code = "(flooded field-3)"
+meta = "observed by sensor-12, since 10 February"
+
+[[loop.steps]]
+title = "The rule fires forward"
+code = "(at-risk pump-7)"
+meta = "derived in the commit's wake, with no rerun of the whole rule set"
+
+[[loop.steps]]
+title = "It says why"
+why = "`(at-risk pump-7)`, since 10 February"
+because = [
+  "by rule `at-risk`, proposed by a model, accepted 9 February",
+  "`(located-in pump-7 field-3)`, asserted by the survey team in January",
+  "`(flooded field-3)`, observed by sensor-12 on 10 February",
+]
+
+[[does]]
+title = "Reasons both ways"
+text = """Compiled Prolog with tabling for questions; rules that run forward \
+from each commit for consequences."""
+
+[[does]]
+title = "Acts"
+text = """Productions and clock thresholds turn conclusions into actions as \
+soon as they are derived."""
+
+[[does]]
+title = "Explains"
+text = """Every derived fact keeps its derivation: the rule, the facts it \
+rests on, and who stated them."""
+
+[[does]]
+title = "Keeps its ontology"
+text = """Value, cardinality, domain, range and disjointness constraints are \
+checked at commit, not afterwards."""
+
+# A way in shows only once its page exists.
+[[ways]]
+title = "Try it"
+page = "/try"
+text = "Give your agent a graph memory in about fifteen minutes."
+
+[[ways]]
+title = "Concepts"
+page = "/concepts"
+text = "Claims, time, absence and rules, explained without Lisp."
+
+[[ways]]
+title = "Docs"
+page = "/docs"
+text = "The developer's manual, the rules guide and the API reference."
+
+# A library's line on the home page; one with none here shows the
+# first sentence of its page.
+[libraries]
+cl-llm = "Agent memory, tools and retrieval"
+cl-temporal-extent = "Time you only partly know"
+vivace-cabinet = "A key-value store from the engine's parts"
+cl-mcp = "MCP servers and clients; a fork of Abhijit Rao's"
+cl-mcp-server = "A Lisp REPL for agents; a fork of Abhijit Rao's"

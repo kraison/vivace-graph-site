@@ -1,11 +1,17 @@
 {{ define "main" }}
-<article>
-  <h1>{{ site.Title }}</h1>
-  {{ .Content }}
-  <ul>
-    {{ range .Sections.ByWeight }}
-    <li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
-    {{ end }}
-  </ul>
-</article>
+{{- $content := .Content }}
+{{- with hugo.Data.home }}
+<div class="intro">
+  <h1>{{ .title }}</h1>
+  {{- range .intro }}
+  <p>{{ . | markdownify }}</p>
+  {{- end }}
+  {{- /* content/_index.md's own text, when it has any. */}}
+  {{ $content }}
+</div>
+{{ partial "home/loop.html" .loop }}
+{{ partial "home/does.html" .does }}
+{{ partial "home/ways.html" .ways }}
+{{ partial "home/libraries.html" .libraries }}
+{{- end }}
 {{ end }}

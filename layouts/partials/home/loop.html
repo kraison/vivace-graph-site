@@ -1,0 +1,44 @@
+{{- /* The five steps between a model and the engine (mockup E).  Code
+       goes out as language-lisp, so highlight-site colours it. */ -}}
+<section class="loop" aria-labelledby="loop-title">
+  <h2 id="loop-title">{{ .title }}</h2>
+  <ol>
+    {{- range .steps }}
+    {{- $step := . }}
+    <li class="step">
+      <h3>{{ .title }}</h3>
+      {{- with .said }}
+      <p class="said">{{ . }}</p>
+      {{- end }}
+      {{- with .code }}
+      <pre><code class="language-lisp">{{ . }}</code></pre>
+      {{- end }}
+      {{- with .checks }}
+      <ul class="checks">
+        {{- range . }}
+        <li>{{ . }}</li>
+        {{- end }}
+      </ul>
+      {{- end }}
+      {{- with .verdict }}
+      <p class="verdict">{{ . }}</p>
+      {{- end }}
+      {{- with .meta }}
+      <p class="meta">{{ . }}</p>
+      {{- end }}
+      {{- with .why }}
+      <ul class="why">
+        <li>{{ . | markdownify }}
+          <ul>
+            {{- range $step.because }}
+            <li>{{ . | markdownify }}</li>
+            {{- end }}
+          </ul>
+        </li>
+      </ul>
+      {{- end }}
+    </li>
+    {{- end }}
+  </ol>
+  <p class="return">{{ .return }}</p>
+</section>

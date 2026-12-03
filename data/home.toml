@@ -6,8 +6,8 @@ title = "An expert system with a graph database inside"
 intro = [
   """VivaceGraph is a graph database, a Prolog engine and a production \
   system in one Common Lisp library. It reasons backward and forward \
-  over facts that carry their sources, acts on what it derives, and can \
-  say why it concluded anything.""",
+  over facts that carry their sources, acts on what it derives, and \
+  keeps the reason for every conclusion.""",
   """Give it to a language model as a memory, or as the symbolic half \
   that checks the model's logic and runs it.""",
 ]
@@ -26,10 +26,10 @@ code = """(<- (at-risk ?pump)
 [[loop.steps]]
 title = "The engine checks it"
 checks = [
-  "compiles",
-  "reads only located-in and flooded",
-  "changes nothing outside its conclusion",
-  "stays within its inference budget",
+  "compiles under the query guard",
+  "reads located-in and flooded",
+  "writes only its conclusions",
+  "runs within an inference budget",
 ]
 verdict = "Accepted, 9 February"
 
@@ -47,8 +47,8 @@ meta = "derived in the commit's wake, with no rerun of the whole rule set"
 title = "It says why"
 why = "`(at-risk pump-7)`, since 10 February"
 because = [
-  "by rule `at-risk`, proposed by a model, accepted 9 February",
-  "`(located-in pump-7 field-3)`, asserted by the survey team in January",
+  "by rule `at-risk`, version 1",
+  "`(located-in pump-7 field-3)`, observed by the survey team in January",
   "`(flooded field-3)`, observed by sensor-12 on 10 February",
 ]
 
@@ -76,12 +76,12 @@ checked at commit, not afterwards."""
 [[ways]]
 title = "Try it"
 page = "/try"
-text = "Give your agent a graph memory in about fifteen minutes."
+text = "The graph, a rule that acts, and an agent's memory, in about twenty minutes."
 
 [[ways]]
 title = "Concepts"
 page = "/concepts"
-text = "Claims, time, absence and rules, explained without Lisp."
+text = "The graph, its rules and what it remembers, explained without Lisp."
 
 [[ways]]
 title = "Docs"

@@ -7,6 +7,12 @@ Notable changes to the site and its build. Format follows
 
 ### Added
 
+- **The home page's claims** (#3): step 2 of the loop says what the
+  engine checks (compiles under the query guard, reads located-in and
+  flooded, writes only its conclusions, runs within an inference
+  budget), step 5 only what the engine records, and the intro "keeps
+  the reason for every conclusion" rather than "can say why it
+  concluded anything". Try it now promises twenty minutes.
 - **The guide's workflow** (#3): GitHub's hosted Ubuntu runner runs
   `scripts/check-guide.sh` on a push or pull request that touches the
   guide or the pins, on demand, and weekly.

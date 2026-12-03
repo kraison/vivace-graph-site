@@ -85,7 +85,8 @@ The site's check runs the build, starts the server with the settings
 in the add line, and makes the tool calls this conversation needs; the
 agent's own words are yours to judge.
 To start over, quit the client, then delete `/tmp/vivace-try/memory/`.
-To remove the server, `claude mcp remove vivace-memory`.
+To remove the server, `claude mcp remove --scope local vivace-memory`
+in the same folder.
 
 The [agent memory guide](../../libraries/cl-llm/agent-memory/) covers
 the rest: several stores partitioned by trust, a writable working

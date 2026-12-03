@@ -162,3 +162,5 @@ Notable changes to the site and its build. Format follows
   their box, so their labels stay about 12 px instead of 7.
 - **The guide's workflow** (#6) also runs when `src/` or `vgsite.asd`
   changes, since `scripts/pins.sh` loads them.
+- **Part 3's add and remove lines** (#6) name their scope, `local`, so
+  removing the server does not depend on the client's default.

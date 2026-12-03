@@ -170,9 +170,11 @@ pathname.  REL-PATH must be a relative Unix path string."
       (let ((written (place-pages site repo *test-sha*
                                   src-dir content-dir static-dir)))
         (is (= 2 (length written)))
+        ;; A split page is a section of its own: with no chapters, its
+        ;; one page is that section's _index (Task 8).
         (let* ((md-path (merge-pathnames "libraries/lib/guide.md"
                                          content-dir))
-               (org-path (merge-pathnames "libraries/lib/manual.org"
+               (org-path (merge-pathnames "libraries/lib/manual/_index.org"
                                           content-dir))
                (md-lines (uiop:read-file-lines md-path))
                (org-lines (uiop:read-file-lines org-path)))
@@ -182,6 +184,8 @@ pathname.  REL-PATH must be a relative Unix path string."
           (is (equal (format nil "source: lib/docs/guide.md@~A" *test-sha*)
                      (fourth md-lines)))
           (is (equal "---" (fifth md-lines)))
+          ;; The title is in the front matter, not again in the body.
+          (is (not (member "# User Guide" md-lines :test #'string=)))
           (is (equal "#+TITLE: The Manual" (first org-lines)))
           (is (equal "#+WEIGHT: 3" (second org-lines)))
           (is (equal (format nil "#+SOURCE: lib/docs/manual.org@~A"
@@ -225,7 +229,48 @@ pathname.  REL-PATH must be a relative Unix path string."
             (copied-svg (merge-pathnames "src/lib/docs/img/a.svg"
                                          static-dir)))
         (is (probe-file copied-svg))
-        (is (search "[later](https://example.org/site/libraries/lib/zeta/#s)"
-                    index-text))
-        (is (search "![d](https://example.org/site/src/lib/docs/img/a.svg)"
-                    index-text))))))
+        ;; Root-relative, so a local preview stays local (Task 8).
+        (is (search "[later](/site/libraries/lib/zeta/#s)" index-text))
+        (is (search "![d](/site/src/lib/docs/img/a.svg)" index-text))))))
+
+(defparameter *two-chapter-manual*
+  (format nil "#+TITLE: Old~%Preface.~%* Part I~%** Chapter 1: One~%~
+               Body one.~%*** Detail~%More.~%** Chapter 2: Two~%~
+               See [[file:guide.md][the guide]].~%"))
+
+(test place-pages-splits-a-manual-into-chapters
+  (with-temp-dir (tmp)
+    (let* ((src-dir (merge-pathnames "src/" tmp))
+           (content-dir (merge-pathnames "content/" tmp))
+           (static-dir (merge-pathnames "static/" tmp))
+           (site (vgsite::make-site :base-url "https://example.org/site/"))
+           (repo (vgsite::make-repo
+                  :name "lib" :url "https://github.com/kraison/lib"
+                  :ref "main"
+                  :pages (list
+                          (vgsite::make-page-spec
+                           :source "docs/guide.md" :section "docs"
+                           :slug "guide")
+                          (vgsite::make-page-spec
+                           :source "docs/manual.org" :section "docs"
+                           :slug "manual" :title "The Manual" :weight 10
+                           :split :chapters)))))
+      (write-tree-file src-dir "docs/guide.md" (format nil "# Guide~%"))
+      (write-tree-file src-dir "docs/manual.org" *two-chapter-manual*)
+      (place-pages site repo *test-sha* src-dir content-dir static-dir)
+      (flet ((page (name)
+               (uiop:read-file-string
+                (merge-pathnames name content-dir))))
+        (let ((index (page "docs/manual/_index.org"))
+              (one (page "docs/manual/chapter-1-one.org"))
+              (two (page "docs/manual/chapter-2-two.org")))
+          (is (eql 0 (search "#+TITLE: The Manual" index)))
+          (is (search "#+WEIGHT: 10" index))
+          (is (eql 0 (search "#+TITLE: Chapter 1: One" one)))
+          (is (search "#+WEIGHT: 1" one))
+          (is (search "#+PART: Part I" one))
+          ;; Headings that stay get stable ids.
+          (is (search (format nil "* Detail~%:PROPERTIES:~%~
+                                   :CUSTOM_ID: detail")
+                      one))
+          (is (search "[[/site/docs/guide/][the guide]]" two)))))))

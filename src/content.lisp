@@ -548,12 +548,43 @@ lines from BODY first."
     (format out "#+SOURCE: ~A~%" source-tag)
     (write-string body out)))
 
+(defun root-relative (url)
+  "Return URL without its scheme and host, so a link stays on whatever
+host serves the page: a local preview or the site.  A URL with no host
+comes back unchanged."
+  (cl-ppcre:regex-replace "^[A-Za-z][A-Za-z0-9+.-]*://[^/]*" url ""))
+
+(defun strip-leading-h1 (text)
+  "Return Markdown TEXT without its first line when that line, after
+any blank lines, is a `# ` heading: the page's title carries it."
+  (cl-ppcre:regex-replace "\\A(?:[ \\t]*\\n)*# [^\\n]*\\n?" text ""))
+
+(defun section-path (section &rest parts)
+  "Join SECTION, its slashes trimmed, and PARTS with /, skipping empty
+strings.  Returns a relative path string without a type."
+  (format nil "~{~A~^/~}"
+          (remove "" (cons (string-trim "/" section) parts)
+                  :test #'string=)))
+
+(defun write-content-file (content-root rel-out text)
+  "Write TEXT to REL-OUT under CONTENT-ROOT, creating directories, and
+return the file's pathname.  An existing file is replaced."
+  (let ((out-file (merge-pathnames (uiop:parse-unix-namestring rel-out)
+                                   content-root)))
+    (ensure-directories-exist out-file)
+    (with-open-file (s out-file :direction :output :if-exists :supersede
+                                :external-format :utf-8)
+      (write-string text s))
+    out-file))
+
 (defun place-pages (site repo sha src-dir content-dir static-dir
                     &key (published (make-hash-table :test 'equal)))
   "Write REPO's pages from SRC-DIR to CONTENT-DIR and copy its assets to
-STATIC-DIR.  Returns the list of written page pathnames; PUBLISHED is
-populated with all pages and assets before rewriting, and :SPLIT is not
-applied yet (Task 4)."
+STATIC-DIR.  Returns the list of written page pathnames.  PUBLISHED gains
+every page and asset, as root-relative URLs, before any link is
+rewritten.  A page-spec with :SPLIT :CHAPTERS becomes a section of its
+own, its preface the _index and one page per chapter; every Org page's
+headings get stable ids."
   (let* ((src-root (uiop:ensure-directory-pathname src-dir))
          (content-root (uiop:ensure-directory-pathname content-dir))
          (static-root (uiop:ensure-directory-pathname static-dir))
@@ -565,11 +596,11 @@ applied yet (Task 4)."
     (dolist (spec specs)
       (setf (gethash (format nil "~A:~A" repo-name (page-spec-source spec))
                      published)
-            (page-url site spec)))
+            (root-relative (page-url site spec))))
     (dolist (rel assets)
       (setf (gethash (format nil "~A:~A" repo-name rel) published)
-            (format nil "~Asrc/~A/~A" base-url repo-name
-                    (encode-url-path rel))))
+            (root-relative (format nil "~Asrc/~A/~A" base-url repo-name
+                                   (encode-url-path rel)))))
     (dolist (rel assets)
       (let ((src-file (merge-pathnames (uiop:parse-unix-namestring rel)
                                        src-root))
@@ -580,39 +611,44 @@ applied yet (Task 4)."
         (ensure-directories-exist dst-file)
         (uiop:copy-file src-file dst-file)))
     (dolist (spec specs (nreverse written))
-      (multiple-value-bind (fmt ext)
-          (page-format-and-ext (page-spec-source spec))
-        (let* ((src-file (merge-pathnames
-                          (uiop:parse-unix-namestring (page-spec-source spec))
-                          src-root))
-               (raw (uiop:read-file-string src-file :external-format :utf-8))
-               (title (or (page-spec-title spec)
-                          (extract-first-heading raw fmt)
-                          (effective-slug spec)))
-               (source-tag (format nil "~A/~A@~A"
-                                   repo-name (page-spec-source spec) sha))
-               (resolver (make-resolver site repo sha
-                                        (page-spec-source spec) published))
-               (rendered
-                 (ecase fmt
-                   (:markdown
-                    (format-markdown-page
-                     title (page-spec-weight spec) source-tag
-                     (rewrite-links raw :markdown resolver)))
-                   (:org
-                    (format-org-page
-                     title (page-spec-weight spec) source-tag
-                     (rewrite-links (strip-org-title raw) :org resolver)))))
-               (section (string-trim "/" (page-spec-section spec)))
-               (slug (effective-slug spec))
-               (rel-out (if (zerop (length section))
-                            (format nil "~A.~A" slug ext)
-                            (format nil "~A/~A.~A" section slug ext)))
-               (out-file (merge-pathnames (uiop:parse-unix-namestring rel-out)
-                                          content-root)))
-          (ensure-directories-exist out-file)
-          (with-open-file (s out-file :direction :output
-                                      :if-exists :supersede
-                                      :external-format :utf-8)
-            (write-string rendered s))
-          (push out-file written))))))
+      (let* ((source (page-spec-source spec))
+             (fmt (page-format-and-ext source))
+             (raw (uiop:read-file-string
+                   (merge-pathnames (uiop:parse-unix-namestring source)
+                                    src-root)
+                   :external-format :utf-8))
+             (source-tag (format nil "~A/~A@~A" repo-name source sha))
+             (resolver (make-resolver site repo sha source published))
+             (section (page-spec-section spec))
+             (slug (effective-slug spec))
+             (title (or (page-spec-title spec)
+                        (extract-first-heading raw fmt)
+                        slug)))
+        (flet ((emit (path text)
+                 (push (write-content-file content-root path text)
+                       written)))
+          (cond
+            ((and (eq fmt :org) (eq (page-spec-split spec) :chapters))
+             (dolist (entry (split-org
+                             (add-heading-ids (strip-org-title raw))))
+               (destructuring-bind (etitle eslug eweight body) entry
+                 (let ((indexp (string= eslug "_index")))
+                   (emit (format nil "~A.org"
+                                 (section-path section slug eslug))
+                         (format-org-page
+                          (if indexp title (or etitle eslug))
+                          (if indexp (page-spec-weight spec) eweight)
+                          source-tag
+                          (rewrite-links body :org resolver)))))))
+            ((eq fmt :org)
+             (emit (format nil "~A.org" (section-path section slug))
+                   (format-org-page
+                    title (page-spec-weight spec) source-tag
+                    (rewrite-links (add-heading-ids (strip-org-title raw))
+                                   :org resolver))))
+            (t
+             (emit (format nil "~A.md" (section-path section slug))
+                   (format-markdown-page
+                    title (page-spec-weight spec) source-tag
+                    (rewrite-links (strip-leading-h1 raw)
+                                   :markdown resolver))))))))))

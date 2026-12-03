@@ -1,0 +1,6 @@
+{{- /* {{< guide "FILE" "NAME" >}}: region NAME of guide/FILE, as code. */ -}}
+{{- $file := .Get 0 }}
+{{- $code := partial "guide/region.html"
+      (dict "file" $file "name" (.Get 1) "source" $file) }}
+{{- $lang := cond (strings.HasSuffix $file ".sh") "sh" "lisp" }}
+<pre><code class="language-{{ $lang }}">{{ $code }}</code></pre>

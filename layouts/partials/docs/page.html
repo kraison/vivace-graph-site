@@ -5,7 +5,8 @@
 <div class="docs">
   {{- /* The article first, for keyboards and screen readers; the grid
          puts the sidebar on its left. */}}
-  <article{{ if and .File (eq .File.Ext "org") }} class="org"{{ end }}>
+  <article data-section="{{ .Section }}"
+    {{- if and .File (eq .File.Ext "org") }} class="org"{{ end }}>
     {{ partial "docs/crumbs.html" . }}
     {{- with .Params.part }}
     <p class="part">{{ . }}</p>

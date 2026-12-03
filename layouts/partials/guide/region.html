@@ -1,0 +1,25 @@
+{{- /* The text of region .name in .file under guide/: the lines after
+       ";;; step: NAME" (or "# step: NAME" when .source ends in .sh) up
+       to the next such line.  A missing file or region fails the build.
+       Returns the text with leading and trailing blank lines trimmed. */ -}}
+{{- $path := printf "guide/%s" .file }}
+{{- $name := .name }}
+{{- if not (fileExists $path) }}
+  {{- errorf "guide: no file %s" $path }}
+{{- end }}
+{{- $marker := cond (strings.HasSuffix .source ".sh") "# step: " ";;; step: " }}
+{{- $in := false }}
+{{- $found := false }}
+{{- $lines := slice }}
+{{- range split (readFile $path) "\n" }}
+  {{- if hasPrefix . $marker }}
+    {{- $in = eq (trim (strings.TrimPrefix $marker .) " \t\r") $name }}
+    {{- if $in }}{{ $found = true }}{{ end }}
+  {{- else if $in }}
+    {{- $lines = $lines | append . }}
+  {{- end }}
+{{- end }}
+{{- if not $found }}
+  {{- errorf "guide: no step %q in %s" $name $path }}
+{{- end }}
+{{- return (trim (delimit $lines "\n") "\n") }}

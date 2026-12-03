@@ -406,3 +406,68 @@ up to its closing tag of the same name; \"\" when there is none."
                    "\"url\":\"/vivace-graph/docs/manual/chapter-1-hello/"
                    "#first-steps\"")
                   index)))))
+
+;;; The guide's shortcodes (written-pages plan, Tasks 1 and 2).
+
+(defparameter *demo-guide*
+  (list (cons "guide/demo.lisp"
+              (format nil ";;; step: one~%(list 1)~%~%~
+                           ;;; step: two~%(string-upcase \"<b>\")~%~%~
+                           ;;; step: three~%(list 3)~%"))
+        (cons "guide/demo.lisp.expected"
+              (format nil ";;; step: one~%(1)~%;;; step: two~%~
+                           \"<B>\"~%;;; step: three~%(3)~%")))
+  "A guide script with three steps and its expected output.")
+
+(defun demo-pages (shortcode)
+  "A PAGES alist of one page, demo.md, holding SHORTCODE."
+  (list (cons "demo.md"
+              (format nil "---~%title: \"Demo\"~%---~%~%~A~%" shortcode))))
+
+(test guide-region-renders
+  (with-build-fixture (root alpha beta cache
+                       :files *demo-guide*
+                       :pages (demo-pages
+                               "{{< guide \"demo.lisp\" \"two\" >}}"))
+    (is (null (vgsite:build :root root :cache cache :words nil)))
+    (let ((page (public-text root "demo/index.html")))
+      (is (search "string-upcase" page))
+      (is (search "&lt;b&gt;" page))
+      (is-false (search "(list 1)" page))
+      (is-false (search "(list 3)" page))
+      (is-false (search "step:" page)))))
+
+(test guide-output-renders
+  (with-build-fixture (root alpha beta cache
+                       :files *demo-guide*
+                       :pages (demo-pages
+                               (concatenate
+                                'string "{{< guide-output "
+                                "\"demo.lisp\" \"two\" >}}")))
+    (vgsite:build :root root :cache cache :words nil)
+    (let ((output (html-section (public-text root "demo/index.html")
+                                "output")))
+      (is (search "SBCL prints" output))
+      (is (search "&#34;&lt;B&gt;&#34;" output))
+      (is-false (search "(3)" output)))))
+
+(test guide-missing-region-fails-the-build
+  (with-build-fixture (root alpha beta cache
+                       :files *demo-guide*
+                       :pages (demo-pages
+                               "{{< guide \"demo.lisp\" \"nine\" >}}"))
+    (signals build-error
+      (vgsite:build :root root :cache cache :words nil))))
+
+(test clones-shortcode-renders-the-build
+  (with-build-fixture (root alpha beta cache
+                       :files `(("guide/repos.txt"
+                                 . ,(format nil "alpha~%")))
+                       :pages (demo-pages "{{< clones >}}"))
+    (vgsite:build :root root :cache cache :words nil)
+    (let ((page (public-text root "demo/index.html")))
+      (is (search (git-in alpha "rev-parse" "HEAD") page))
+      (is (search (concatenate 'string "file://"
+                               (uiop:native-namestring alpha))
+                  page))
+      (is-false (search (git-in beta "rev-parse" "HEAD") page)))))

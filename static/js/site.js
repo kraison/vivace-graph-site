@@ -35,11 +35,12 @@
   }
 
   // A Copy button on each code block, where the clipboard is available.
-  // The home page's loop is illustration, so it gets none.
+  // The home page's loop is illustration and a step's output is not
+  // typed, so they get none.
   function copyButtons() {
     if (!navigator.clipboard) return;
     document.querySelectorAll("main pre").forEach(function (pre) {
-      if (pre.closest(".loop")) return;
+      if (pre.closest(".loop, .output")) return;
       var box = document.createElement("div");
       box.className = "codeblock";
       pre.parentNode.insertBefore(box, pre);

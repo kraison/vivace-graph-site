@@ -1,0 +1,9 @@
+{{- /* {{< guide-output "FILE" "NAME" >}}: region NAME of
+       guide/FILE.expected, what that step prints. */ -}}
+{{- $text := partial "guide/region.html"
+      (dict "file" (printf "%s.expected" (.Get 0)) "name" (.Get 1)
+            "source" (.Get 0)) }}
+<div class="output">
+  <p class="output-label">SBCL prints</p>
+  <pre><code>{{ $text }}</code></pre>
+</div>

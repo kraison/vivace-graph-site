@@ -7,6 +7,14 @@ Notable changes to the site and its build. Format follows
 
 ### Added
 
+- **The guide's shortcodes** (#3):
+  - `guide` puts a named step of a script under `guide/` on a page;
+  - `guide-output` puts the output that step prints;
+  - `clones` gives the clone commands at the build's commits.
+
+  A missing step or repository fails the build. Try it pages number
+  their steps, and a `chat` shortcode styles a conversation, as in
+  mockup E.
 - **The guide's pins** (#3): the commits the Try it guide clones are
   the ones the manifest's refs resolve to. `manifest-pins` resolves
   them with `git ls-remote`, `write-pins` and `scripts/pins.sh` print

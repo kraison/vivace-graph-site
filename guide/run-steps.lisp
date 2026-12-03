@@ -55,7 +55,8 @@
             (loop while (and markers (< (caar markers) next-pos))
                   do (format t "~&;;; step: ~A~%" (cdr (pop markers))))
             (let ((vals (let ((*package* pkg))
-                          (multiple-value-prog1 (multiple-value-list (eval form))
+                          (multiple-value-prog1
+                              (multiple-value-list (eval form))
                             (setf pkg *package*)))))
               (print-values vals pkg))
             (setf pos next-pos)))

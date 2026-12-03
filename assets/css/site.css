@@ -217,6 +217,21 @@ article .none { color: var(--muted); font-style: italic; }
 .packages dd { margin: 0; color: var(--muted); }
 .news, .children { padding-left: 1.2em; }
 .news .where { color: var(--muted); font-size: 15px; margin-left: 6px; }
+/* Try it (mockup E's Try it view): each step is an h2, numbered */
+article[data-section="try"] { counter-reset: step; }
+article[data-section="try"] h2 { counter-increment: step; display: grid;
+  grid-template-columns: 1.4em 1fr; align-items: baseline; }
+article[data-section="try"] h2::before { content: counter(step);
+  font-size: 34px; line-height: 1; color: var(--now);
+  font-variant-numeric: oldstyle-nums; }
+.output { margin: -8px 0 16px; }
+.output-label { margin: 0 0 2px; font-size: 14px; font-style: italic;
+  color: var(--muted); }
+.output pre { margin: 0; background: none; border-left: 2px solid var(--staff);
+  padding: 4px 0 4px 14px; }
+.chat { margin: 16px 0; padding: 10px 16px; border-left: 2px solid var(--now); }
+.chat p { margin: 8px 0; }
+.chat p > em:first-child { color: var(--now); }
 .prevnext { display: flex; gap: 24px; margin-top: 24px; padding-top: 14px;
   border-top: 1px solid var(--staff); font-size: 16px; }
 .prevnext .next { margin-left: auto; text-align: right; }

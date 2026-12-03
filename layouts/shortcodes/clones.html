@@ -1,0 +1,21 @@
+{{- /* {{< clones >}}: clone commands for each repository named in
+       guide/repos.txt, at the commit the build resolved
+       (build/data/build.json).  A name the build lacks fails it. */ -}}
+{{- $repos := dict }}
+{{- with hugo.Data.build }}
+  {{- range .repos }}{{ $repos = merge $repos (dict .name .) }}{{ end }}
+{{- end }}
+{{- $lines := slice "cd ~/quicklisp/local-projects" }}
+{{- range split (readFile "guide/repos.txt") "\n" }}
+  {{- $name := trim . " \t\r" }}
+  {{- if $name }}
+    {{- with index $repos $name }}
+      {{- $lines = $lines | append (printf "git clone %s %s" .url .name) }}
+      {{- $lines = $lines | append
+            (printf "git -C %s checkout -q %s" .name .sha) }}
+    {{- else }}
+      {{- errorf "clones: %s is not among the build's repositories" $name }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+<pre><code class="language-sh">{{ delimit $lines "\n" }}</code></pre>

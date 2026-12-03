@@ -57,7 +57,8 @@ Returns (values output exit-status)."
 (test run-steps-follows-in-package
   (multiple-value-bind (out status)
       (run-guide-script
-       (format nil "(defpackage :rs-demo (:use :cl))~%(in-package :rs-demo)~%'x~%"))
+       (format nil "(defpackage :rs-demo (:use :cl))~%~
+                    (in-package :rs-demo)~%'x~%"))
     (is (= 0 status))
     (let ((lines (uiop:split-string (string-right-trim '(#\Newline) out)
                                     :separator '(#\Newline))))

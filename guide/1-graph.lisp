@@ -38,7 +38,9 @@
 
 ;;; step: traverse
 (defparameter *field-3*
-  (select-one (?f) (is-a ?f field) (node-slot-value ?f name "field-3")))
+  (find "field-3" (map-vertices #'identity *graph* :vertex-type 'field
+                                                   :collect-p t)
+        :key #'name :test #'string=))
 (sort (mapcar (lambda (edge) (name (lookup-vertex (from edge))))
               (incoming-edges *field-3* :edge-type 'located-in))
       #'string<)

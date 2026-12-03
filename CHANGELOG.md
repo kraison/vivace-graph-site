@@ -156,3 +156,5 @@ Notable changes to the site and its build. Format follows
   `disconnect` with a minute's grace, instead of an internal accessor
   and an unbounded wait, and first confirms the store is marked open,
   so its clean-close check reads the right path.
+- **Part 1's walk** (#6) finds field-3 by walking the fields, not with
+  a Prolog query a step before Prolog is introduced.

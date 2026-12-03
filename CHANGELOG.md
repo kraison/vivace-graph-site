@@ -7,6 +7,10 @@ Notable changes to the site and its build. Format follows
 
 ### Added
 
+- **The dropped-HTML check** (#3): `check-site` reports a page where
+  Markdown dropped text it read as an HTML tag, such as `<goal>` in
+  prose, which it does silently. It found one in the engine's own
+  changelog, fixed there.
 - **Concepts, pages 5-7, and figures** (#3): what a fact carries,
   what it knew and when, and working with a model. Two hand-placed
   figures, a claim's parts and a belief revised over time, are inlined
@@ -146,3 +150,5 @@ Notable changes to the site and its build. Format follows
   twice.
 - **Long words on phones** (#2): inline code and long URLs wrap, so no
   page scrolls sideways at 375 px.
+- **The chat shortcode** (#3) renders its Markdown itself; called with
+  `{{% %}}`, its HTML went back through Markdown and was dropped.

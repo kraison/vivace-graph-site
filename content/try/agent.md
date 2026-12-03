@@ -33,7 +33,7 @@ its memory tools; it should name `conclude`, `recall`,
 
 Paste these in, one at a time.
 
-{{% chat %}}
+{{< chat >}}
 *You:* Remember that pump-7 has stood in field-3 since 10 January.
 
 *You:* Pump-7 was moved to the depot on 15 March.
@@ -45,7 +45,7 @@ there is nothing, record that you looked and found none.
 
 *You:* Use a Prolog query over your memory to list everywhere pump-7
 has been.
-{{% /chat %}}
+{{< /chat >}}
 
 ## What it shows
 

@@ -1,5 +1,7 @@
-{{- /* {{% chat %}} … {{% /chat %}}: a conversation to paste in, each of
-       the reader's lines starting *You:* (mockup E's Try it view). */ -}}
+{{- /* {{< chat >}} … {{< /chat >}}: a conversation to paste in, each of
+       the reader's lines starting *You:* (mockup E's Try it view).  The
+       inner Markdown is rendered here: called with {{% %}}, the div
+       would go back through Markdown, which drops raw HTML. */ -}}
 <div class="chat">
-{{ .Inner }}
+{{ .Inner | .Page.RenderString (dict "display" "block") }}
 </div>

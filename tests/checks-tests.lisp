@@ -107,3 +107,10 @@
     (is (every (lambda (p) (search "third-party resource" p)) problems))
     (is (some (lambda (p) (search "img.shields.io" p)) problems))
     (is (some (lambda (p) (search "cdn.example.net" p)) problems))))
+
+(test dropped-raw-html-found
+  ;; Markdown dropped text it took for an HTML tag, such as <goal> in
+  ;; prose: the page reads wrong, so it is a problem (final pass, #3).
+  (let ((problems (checked-fixture "raw-html")))
+    (is (= 1 (length problems)))
+    (is (search "raw HTML" (first problems)))))

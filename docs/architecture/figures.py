@@ -92,7 +92,54 @@ def fig_pipeline():
     return f.svg()
 
 
-FIGURES = [("pipeline", fig_pipeline)]
+# ================================================================ FIG 2
+# The guide's check.  Row 1 (y 30): what the check reads -- the manifest,
+# the guide's scripts, the pages that show them.  Row 2 (y 150): the
+# check's steps inside a fresh container, left to right.  Row 3 (y 290):
+# the memory server part 3 drives.  The container is a region x 200..980.
+def fig_guide():
+    f = Fig("gd", 1000, 380,
+            "The guide's check: pins.sh resolves the manifest's refs to "
+            "commits; check-guide.sh, in a fresh debian:stable container, "
+            "runs each install region's own text, clones at those commits, "
+            "runs parts 1 and 2 step by step and compares them with their "
+            "expected output, and drives part 3's memory server with "
+            "cl-mcp's client.  The pages show the same regions.")
+    f.box(20, 30, 160, 58, "site.sexp", ["refs, then tags"], kind="note")
+    f.box(20, 150, 160, 62, "pins.sh", ["git ls-remote:", "NAME URL SHA"],
+          kind="live")
+    f.edge([(100, 88), (100, 150)])
+    f.box(400, 30, 260, 58, "guide/",
+          ["install.sh, 1-graph, 2-rules, 3-agent", "regions; .expected"],
+          kind="note")
+    f.box(760, 30, 220, 58, "content/try/",
+          ["the guide and guide-output", "shortcodes show regions"],
+          kind="note")
+    f.edge([(660, 59), (760, 59)], cls="soft")
+    f.rect(200, 120, 780, 140, "rg", rx=8)
+    f.label(214, 138, "check-guide.sh, in a fresh debian:stable container")
+    f.box(220, 150, 170, 62, "install regions",
+          ["sbcl, quicklisp,", "clones, load"], kind="live")
+    f.edge([(180, 181), (220, 181)])
+    f.box(420, 150, 170, 62, "parts 1 and 2",
+          ["run-steps.lisp, one", "SBCL process each"], kind="live")
+    f.box(620, 150, 150, 62, "diff",
+          ["with .expected;", "exit 1 on a change"], kind="halt")
+    f.box(800, 150, 160, 62, "part 3",
+          ["3-agent-check.lisp", "via cl-mcp/client"], kind="live")
+    f.edge([(390, 181), (420, 181)])
+    f.edge([(590, 181), (620, 181)])
+    f.edge([(530, 88), (530, 120)], cls="soft")
+    f.box(780, 290, 200, 62, "memory server",
+          ["run-memory-mcp.sh, with the", "page's add-line settings"],
+          kind="virt")
+    f.edge([(880, 212), (880, 290)])
+    f.label(20, 330, "GitHub's hosted runner runs it on a push or pull "
+            "request that touches the guide, on demand, and weekly")
+    return f.svg()
+
+
+FIGURES = [("pipeline", fig_pipeline), ("guide", fig_guide)]
 
 if __name__ == "__main__":
     write_figures(FIGURES, os.path.dirname(os.path.abspath(__file__)))

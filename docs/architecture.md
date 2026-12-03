@@ -1,6 +1,6 @@
 # vivace-graph-site architecture
 
-Drawn from `main` at 2026-12-03. The figure is an SVG drawn by
+Drawn from `pages-3` at 2026-12-03. The figures are SVGs drawn by
 `docs/architecture/figures.py`, with every box placed by hand, using
 the shared helpers in `svgfig.py` (vendored from the diagrams skill, by
 way of kraison/vivace-graph). When a change alters what the figure
@@ -60,3 +60,32 @@ before the checks.](architecture/pipeline.svg)
   home page, since Hugo only warns when it finds no layouts.
   It reads `index.json` for the words as well. `build/build-info.sexp`
   records each repository's SHA.
+
+## The guide's check
+
+![The guide's check: pins.sh resolves the manifest's refs to commits;
+check-guide.sh, in a fresh debian:stable container, runs each install
+region's own text, clones at those commits, runs parts 1 and 2 step by
+step and compares them with their expected output, and drives part 3's
+memory server with cl-mcp's client. The pages show the same
+regions.](architecture/guide.svg)
+
+The Try it pages show their commands from `guide/`, through the
+`guide` and `guide-output` shortcodes, and `scripts/check-guide.sh`
+runs those same commands:
+
+- **The pins** (`src/pins.lisp`, `scripts/pins.sh`) are the commits the
+  manifest's refs resolve to, or those a build recorded in
+  `build/data/build.json`; `guide/repos.txt` names the repositories the
+  guide clones.
+- **The install** runs each region of `guide/install.sh` as it stands.
+- **Parts 1 and 2** run in an SBCL process each, through
+  `guide/run-steps.lisp`, which prints each step's last values with
+  addresses dropped; the check diffs that with the `.expected` file
+  the page shows.
+- **Part 3** cannot script a model, so `guide/3-agent-check.lisp`
+  starts the memory server with the settings in the page's own add
+  line and makes the tool calls the page's conversation asks for.
+
+The workflow `.github/workflows/guide.yml` runs it on GitHub's hosted
+Ubuntu runner.

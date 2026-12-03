@@ -189,6 +189,10 @@ WORDS must be loaded (word kind) entries, not word-list pathnames."
              ;; A page loads nothing from another origin (theme plan).
              (dolist (url (third-party-resources html site))
                (problem page "third-party resource: ~A" url))
+             ;; Markdown dropped text it read as an HTML tag.
+             (when (search "<!-- raw HTML omitted -->" html)
+               (problem page "raw HTML omitted: text read as a tag ~
+                              was dropped; quote it as code at its source"))
              (dolist (link links)
                (destructuring-bind (name url) link
                  (when (string= name "href")

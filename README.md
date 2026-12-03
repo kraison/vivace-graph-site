@@ -10,9 +10,10 @@ system, `vgsite`, fetches the sources, places their pages, splits the
 engine's manual by chapter, generates an API reference and release
 notes, and checks the result. `docs/architecture.md` draws it.
 
-Status: the build (kraison/vivace-graph-site#1) and the theme
-(kraison/vivace-graph-site#2) are done; the written pages are
-kraison/vivace-graph-site#3. The design is
+Status: the build (kraison/vivace-graph-site#1), the theme
+(kraison/vivace-graph-site#2) and the written pages
+(kraison/vivace-graph-site#3: Try it and Concepts) are built; going
+live is kraison/vivace-graph-site#4. The design is
 `docs/superpowers/specs/2026-12-03-website-design.md` in
 kraison/vivace-graph, and the plans are in `docs/superpowers/plans/`
 here.
@@ -74,6 +75,46 @@ others.
 - `data/home.toml`: the home page's words.
 - `src/highlight.lisp`: colours Lisp and Prolog in `public/` after
   Hugo, whose own highlighting is off.
+
+## The written pages
+
+`content/try/` is the guide and `content/concepts/` the Concepts
+pages, in Markdown. Their shortcodes:
+
+- `{{< guide "FILE" "STEP" >}}` shows one step of a script under
+  `guide/`, and `{{< guide-output "FILE" "STEP" >}}` what that step
+  prints (`guide/FILE.expected`). A step starts at a line
+  `;;; step: NAME`, or `# step: NAME` in a shell script.
+- `{{< clones >}}` gives the clone commands for the repositories in
+  `guide/repos.txt`, at the commits the build resolved.
+- `{{< chat >}}` styles a conversation; `{{< figure-svg name="NAME"
+  caption="..." >}}` inlines `figures/NAME.svg`, whose `fg-*` classes
+  take the theme's colours.
+
+A missing step, repository or figure fails the build.
+
+## The guide's check
+
+    scripts/check-guide.sh                   # in a fresh debian:stable container
+    scripts/check-guide.sh --here            # here, in a throwaway HOME
+    scripts/check-guide.sh --parts "1 2"     # only some parts
+    scripts/check-guide.sh --pins build/data/build.json
+
+It installs everything from nothing, running each install step's own
+text from `guide/install.sh`; clones the repositories at their pins
+(`scripts/pins.sh`, the manifest's refs resolved, or a build's
+`build.json`); runs parts 1 and 2 step by step with
+`guide/run-steps.lisp`, comparing what each prints with its
+`.expected` file; and drives part 3's memory server with
+`guide/3-agent-check.lisp`. The container needs Docker; `--here` needs
+SBCL. GitHub's hosted runner runs it (`.github/workflows/guide.yml`) on
+a push or pull request that touches the guide or the pins, on demand,
+and weekly.
+
+To change a part, edit its script, run it in a home of your own with
+`sbcl --dynamic-space-size 4096 --script guide/run-steps.lisp
+guide/1-graph.lisp`, read every line it prints, and save that as the
+`.expected` file.
 
 ## Adding a repository
 

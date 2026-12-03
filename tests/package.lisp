@@ -23,3 +23,21 @@ The caller deletes it."
   `(let ((,var (write-temp-file ,text :type ,type)))
      (unwind-protect (progn ,@body)
        (uiop:delete-file-if-exists ,var))))
+
+(defun make-temp-dir ()
+  "Create and return a fresh, empty temporary directory pathname.
+The caller deletes the directory tree."
+  (let ((probe (uiop:with-temporary-file (:pathname p :keep nil)
+                 p)))
+    (let ((dir (uiop:ensure-directory-pathname
+                (format nil "~A-dir" (uiop:native-namestring probe)))))
+      (ensure-directories-exist dir)
+      dir)))
+
+(defmacro with-temp-dir ((var) &body body)
+  "Bind VAR to a fresh temporary directory for BODY, then delete it.
+Files opened inside VAR must be closed before BODY returns."
+  `(let ((,var (make-temp-dir)))
+     (unwind-protect (progn ,@body)
+       (uiop:delete-directory-tree ,var :validate t
+                                        :if-does-not-exist :ignore))))

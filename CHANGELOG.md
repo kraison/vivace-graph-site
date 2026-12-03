@@ -24,3 +24,7 @@ Notable changes to the site and its build. Format follows
 - **The API reference generator** (#1): a child SBCL loads each
   repository's systems and writes one Markdown page per package, with
   each symbol's kind, lambda list and escaped docstring.
+- **Placing pages and rewriting links** (#1): `place-pages`, `page-url`,
+  `make-resolver` and `rewrite-links` expand page and asset globs, add
+  Markdown and Org front matter, and rewrite relative links to site or
+  GitHub URLs while keeping `#` fragments.

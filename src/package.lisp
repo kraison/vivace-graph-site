@@ -24,4 +24,9 @@
    ;; apiref
    #:generate-api
    #:apiref-error
-   #:escape-markdown))
+   #:escape-markdown
+   ;; content
+   #:page-url
+   #:rewrite-links
+   #:make-resolver
+   #:place-pages))

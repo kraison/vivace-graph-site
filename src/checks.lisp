@@ -129,7 +129,8 @@ Traversal above PUBLIC-DIR is rejected, even if that file exists."
                             (uiop:ensure-directory-pathname target)))))))
 
 (defun check-site (public-dir site &key words)
-  "Check HTML under PUBLIC-DIR and return PAGE: reason problem strings.
+  "Check HTML and JSON under PUBLIC-DIR and return PAGE: reason problem
+strings.  JSON gets the word check only.
 WORDS must be loaded (word kind) entries, not word-list pathnames."
   (let ((root (uiop:ensure-directory-pathname
                (uiop:ensure-absolute-pathname public-dir)))
@@ -139,18 +140,26 @@ WORDS must be loaded (word kind) entries, not word-list pathnames."
            (push (format nil "~A: ~A" (enough-namestring page root)
                          (apply #'format nil control args))
                  problems))
+         (check-words (page text urls)
+           ;; A :segment word counts only in a URL's path.
+           (dolist (entry words)
+             (destructuring-bind (word kind) entry
+               (when (if (eq kind :segment)
+                         (some (lambda (url)
+                                 (bounded-word-p word (url-path-part url) t))
+                               urls)
+                         (bounded-word-p word text nil))
+                 (problem page "forbidden ~A: ~A" kind word)))))
+         (check-json (file)
+           ;; The search index: page text, and pages' "url" values.
+           (let ((text (uiop:read-file-string file :external-format :utf-8)))
+             (check-words file text
+                          (cl-ppcre:all-matches-as-strings
+                           "(?<=\"url\":\")[^\"]*" text))))
          (check-page (page)
            (let* ((html (uiop:read-file-string page))
                   (links (html-attributes html '("href" "src"))))
-             (dolist (entry words)
-               (destructuring-bind (word kind) entry
-                 (when (if (eq kind :segment)
-                           (some (lambda (link)
-                                   (bounded-word-p
-                                    word (url-path-part (second link)) t))
-                                 links)
-                           (bounded-word-p word html nil))
-                   (problem page "forbidden ~A: ~A" kind word))))
+             (check-words page html (mapcar #'second links))
              (dolist (link links)
                (destructuring-bind (name url) link
                  (when (string= name "href")
@@ -192,8 +201,10 @@ WORDS must be loaded (word kind) entries, not word-list pathnames."
                           (problem page "missing anchor: ~A" url))))))))))
          (walk (directory)
            (dolist (file (uiop:directory-files directory))
-             (when (string-equal (pathname-type file) "html")
-               (check-page file)))
+             (cond ((string-equal (pathname-type file) "html")
+                    (check-page file))
+                   ((string-equal (pathname-type file) "json")
+                    (check-json file))))
            (dolist (subdir (uiop:subdirectories directory))
              (walk subdir))))
       (walk root))

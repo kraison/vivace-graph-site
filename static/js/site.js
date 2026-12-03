@@ -1,5 +1,5 @@
-// The site's one script (theme plan): the theme switch, Copy buttons
-// and the "On this page" box.
+// The site's one script (theme plan): the theme switch, Copy buttons,
+// the "On this page" box and search.
 // Every page reads without it; the controls it drives start hidden.
 (function () {
   "use strict";
@@ -86,7 +86,128 @@
 
   function level(heading) { return Number(heading.tagName.charAt(1)); }
 
+  // Search over index.json, fetched on the first focus of the field.
+  // Pages whose title has every word come first; at most 8 results; a
+  // query under 2 characters shows nothing.
+  function search() {
+    var box = document.querySelector("[data-search]");
+    if (!box || !window.fetch) return;
+    var input = box.querySelector("input");
+    var list = box.querySelector("[role=listbox]");
+    var pages = null;
+    var loading = null;
+    var shown = [];
+    var active = -1;
+
+    function load() {
+      if (!loading) {
+        loading = fetch(box.dataset.search)
+          .then(function (response) { return response.json(); })
+          .then(function (data) { pages = data; update(); })
+          .catch(function () { loading = null; });
+      }
+    }
+
+    function results(query) {
+      var words = query.toLowerCase().split(/\s+/).filter(Boolean);
+      var inTitle = [];
+      var inText = [];
+      pages.forEach(function (page) {
+        var title = page.title.toLowerCase();
+        var all = title + " " + page.text.toLowerCase();
+        function has(text) {
+          return words.every(function (w) { return text.indexOf(w) >= 0; });
+        }
+        if (has(title)) inTitle.push(page);
+        else if (has(all)) inText.push(page);
+      });
+      return inTitle.concat(inText).slice(0, 8);
+    }
+
+    function close() {
+      list.hidden = true;
+      input.setAttribute("aria-expanded", "false");
+      input.removeAttribute("aria-activedescendant");
+      active = -1;
+    }
+
+    function mark() {
+      Array.prototype.forEach.call(list.children, function (li, i) {
+        li.setAttribute("aria-selected", i === active ? "true" : "false");
+      });
+      if (active >= 0) {
+        input.setAttribute("aria-activedescendant", "search-result-" + active);
+      } else {
+        input.removeAttribute("aria-activedescendant");
+      }
+    }
+
+    function update() {
+      var query = input.value.trim();
+      list.innerHTML = "";
+      shown = [];
+      if (query.length < 2 || !pages) { close(); return; }
+      shown = results(query);
+      if (!shown.length) {
+        var none = document.createElement("li");
+        none.className = "none";
+        none.setAttribute("role", "option");
+        none.setAttribute("aria-disabled", "true");
+        none.textContent = "No page has \u201c" + query +
+          "\u201d. Try fewer or shorter words.";
+        list.appendChild(none);
+      }
+      shown.forEach(function (page, i) {
+        var li = document.createElement("li");
+        li.id = "search-result-" + i;
+        li.setAttribute("role", "option");
+        var a = document.createElement("a");
+        a.href = page.url;
+        a.tabIndex = -1;
+        a.textContent = page.title;
+        var where = document.createElement("span");
+        where.className = "where";
+        where.textContent = page.section;
+        a.appendChild(where);
+        li.appendChild(a);
+        list.appendChild(li);
+      });
+      list.hidden = false;
+      input.setAttribute("aria-expanded", "true");
+      active = -1;
+      mark();
+    }
+
+    input.addEventListener("focus", function () {
+      if (pages) update(); else load();
+    });
+    input.addEventListener("input", function () {
+      if (pages) update(); else load();
+    });
+    input.addEventListener("keydown", function (event) {
+      var n = shown.length;
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        if (list.hidden || !n) return;
+        event.preventDefault();
+        if (event.key === "ArrowDown") active = (active + 1) % n;
+        else active = active <= 0 ? n - 1 : active - 1;
+        mark();
+      } else if (event.key === "Enter") {
+        if (list.hidden || !n) return;
+        event.preventDefault();
+        window.location.href = shown[Math.max(active, 0)].url;
+      } else if (event.key === "Escape") {
+        if (!list.hidden) close(); else input.value = "";
+      }
+    });
+    document.addEventListener("click", function (event) {
+      if (!box.contains(event.target)) close();
+    });
+    box.hidden = false;
+  }
+
   themeSwitch();
   copyButtons();
   contents();
+  search();
 })();

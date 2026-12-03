@@ -92,3 +92,9 @@
   (let ((problems (checked-fixture "bad-escape")))
     (is (some (lambda (p) (search "broken link" p)) problems))
     (is (some (lambda (p) (search "missing anchor" p)) problems))))
+
+(test word-check-reads-the-index
+  ;; The search index (theme plan, Task 5) holds page text too.
+  (let ((problems (checked-fixture "word-index" '(("secretproj" :word)))))
+    (is (= 1 (length problems)))
+    (is (search "index.json:" (first problems)))))

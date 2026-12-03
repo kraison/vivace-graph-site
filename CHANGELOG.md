@@ -7,6 +7,11 @@ Notable changes to the site and its build. Format follows
 
 ### Added
 
+- **Search** (#2): the home page also writes `index.json`, each page's
+  title, section and first 400 words, and the header's search field
+  fetches it on first use. Pages whose title has every word come first,
+  then pages whose text has them; the arrow keys, Enter and Escape work
+  the list. The word check now reads `index.json` as well.
 - **Docs pages** (#2): every page but the home page has a sidebar of
   the pages around it (the manual grouped by part, a library's pages by
   folder), crumbs, a link to the source file at the commit it was built

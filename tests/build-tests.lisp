@@ -334,3 +334,30 @@ up to its closing tag of the same name; \"\" when there is none."
   (with-build-fixture (root alpha beta cache :manual t)
     (vgsite:build :root root :cache cache :words nil)
     (is (search "Ada Writer" (html-section (chapter-2 root) "source")))))
+
+;;; Search (theme plan, Task 5).
+
+(defun built-page-urls (root)
+  "The URL of every page under ROOT's public/, from its index.html files."
+  (let ((public (merge-pathnames "public/" root))
+        (urls '()))
+    (labels ((walk (dir)
+               (when (probe-file (merge-pathnames "index.html" dir))
+                 (push (concatenate 'string "/vivace-graph/"
+                                    (enough-namestring dir public))
+                       urls))
+               (mapc #'walk (uiop:subdirectories dir))))
+      (walk public))
+    (sort urls #'string<)))
+
+(test search-index-lists-pages
+  (with-build-fixture (root alpha beta cache :manual t)
+    (vgsite:build :root root :cache cache :words nil)
+    (let* ((index (public-text root "index.json"))
+           (urls (sort (cl-ppcre:all-matches-as-strings
+                        "(?<=\"url\":\")[^\"]*" index)
+                       #'string<)))
+      (is (< 10 (length urls)))
+      (is (equal (built-page-urls root) urls))
+      ;; A word only in a page's body is in the index.
+      (is (search "World body." index)))))

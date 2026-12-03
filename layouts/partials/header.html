@@ -12,8 +12,14 @@
       {{- end }}
     {{- end }}
   </nav>
-  <input class="search" type="search" placeholder="Search the docs"
-         aria-label="Search the docs" data-search hidden>
+  <div class="search-box" data-search="{{ "index.json" | relURL }}" hidden>
+    <input class="search" type="search" placeholder="Search the docs"
+           aria-label="Search the docs" role="combobox"
+           aria-controls="search-results" aria-expanded="false"
+           aria-autocomplete="list" autocomplete="off">
+    <ul class="results" id="search-results" role="listbox"
+        aria-label="Search results" hidden></ul>
+  </div>
   <button class="theme" type="button" data-theme-switch hidden>Dark</button>
   <span class="from">from <a href="https://www.chatsubolabs.com/">Chatsubo Labs</a></span>
 </header>

@@ -1,0 +1,12 @@
+{{- /* The search index: one entry per page, its text cut to 400 words.
+       site.js fetches it on the first focus of the search field. */ -}}
+{{- $entries := slice }}
+{{- range site.Pages }}
+  {{- $words := split (trim (replaceRE `\s+` " " .Plain) " ") " " }}
+  {{- $entries = $entries | append (dict
+        "title" .Title
+        "url" .RelPermalink
+        "section" (partial "docs/label.html" .FirstSection)
+        "text" (delimit (first 400 $words) " ")) }}
+{{- end }}
+{{- $entries | jsonify }}

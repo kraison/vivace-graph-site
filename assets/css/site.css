@@ -55,6 +55,16 @@ nav.main a[aria-current] { color: var(--ink); text-decoration: underline;
   color: var(--ink); border: 0; border-bottom: 1px solid var(--staff);
   padding: 2px 4px; width: 200px; }
 .search::placeholder { color: var(--muted); }
+.search-box { position: relative; }
+.results { position: absolute; left: 0; top: calc(100% + 6px); z-index: 20;
+  width: min(380px, calc(100vw - 40px)); margin: 0; padding: 4px 0;
+  list-style: none; background: var(--paper);
+  border: 1px solid var(--staff); }
+.results a { display: block; padding: 6px 12px; color: var(--ink);
+  text-decoration: none; font-size: 16px; line-height: 1.35; }
+.results .where { display: block; font-size: 14px; color: var(--muted); }
+.results [aria-selected="true"] a, .results a:hover { background: var(--code); }
+.results .none { padding: 6px 12px; color: var(--muted); font-size: 15px; }
 .theme { font: inherit; font-size: 15px; background: none; border: 0;
   padding: 0; color: var(--muted); cursor: pointer;
   text-decoration: underline; text-underline-offset: 3px; }

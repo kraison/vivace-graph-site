@@ -8,6 +8,10 @@ locale = "en"
 disableKinds = ["taxonomy", "term"]
 enableRobotsTXT = true
 
+# The home page also writes index.json, the search index.
+[outputs]
+  home = ["HTML", "RSS", "JSON"]
+
 [params]
   # The wordmark's face: the copy WordPress serves on this origin.  It
   # is never committed; previews override it (config/development/).

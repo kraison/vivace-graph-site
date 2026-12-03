@@ -15,7 +15,8 @@
    :ref "experiment"
    :pages (("README.md" :section "docs" :slug "_index"
                         :title "VivaceGraph")
-           ("docs/vivace-graph-v3-doc.org" :section "docs/manual"
+           ;; Split: a section of its own at docs/manual/.
+           ("docs/vivace-graph-v3-doc.org" :section "docs" :slug "manual"
                                            :split :chapters
                                            :title "The Developer's Manual"
                                            :weight 10)

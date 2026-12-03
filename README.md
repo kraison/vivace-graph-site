@@ -61,8 +61,8 @@ the same origin. Previews use a local copy in the git-ignored
 
 ## The theme
 
-The look is mockup E, chosen 2026-12-03; `mockups/` on the `look-2`
-branch holds it and the others.
+The look is mockup E, chosen 2026-12-03; `mockups/` holds it and the
+others.
 
 - `layouts/`: the home page (`index.html`, `partials/home/`) and one
   layout for every other page (`partials/docs/`): sidebar, crumbs,

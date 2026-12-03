@@ -1,6 +1,6 @@
 # vivace-graph-site architecture
 
-Drawn from `look-2` at 2026-12-03. The figure is an SVG drawn by
+Drawn from `main` at 2026-12-03. The figure is an SVG drawn by
 `docs/architecture/figures.py`, with every box placed by hand, using
 the shared helpers in `svgfig.py` (vendored from the diagrams skill, by
 way of kraison/vivace-graph). When a change alters what the figure

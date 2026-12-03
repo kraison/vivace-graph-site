@@ -12,6 +12,10 @@
    #:page-spec #:page-spec-source #:page-spec-section #:page-spec-slug
    #:page-spec-title #:page-spec-weight #:page-spec-split
    #:find-repo
+   ;; fetch
+   #:fetch-source
+   #:fetch-error
+   #:cache-dir
    ;; org-split
    #:add-heading-ids
    #:split-org

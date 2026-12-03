@@ -7,6 +7,9 @@ Notable changes to the site and its build. Format follows
 
 ### Added
 
+- **Fetching sources** (#1): `fetch-source` mirrors each repository
+  under `cache-dir`, resolves its ref to a commit SHA, and extracts the
+  tree cleanly into the destination directory.
 - **The manifest** (#1): `read-manifest` reads `site.sexp`, which names
   each repository, its ref and the files it publishes. It refuses a
   missing key, an unknown key or a duplicate repository, and never

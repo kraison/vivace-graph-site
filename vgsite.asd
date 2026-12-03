@@ -11,6 +11,7 @@ docs into Hugo content, and checks the site Hugo builds."
   :pathname "src/"
   :components ((:file "package")
                (:file "manifest")
+               (:file "fetch")
                (:file "org-split")
                (:file "checks"))
   :in-order-to ((test-op (test-op "vgsite/tests"))))
@@ -23,6 +24,7 @@ docs into Hugo content, and checks the site Hugo builds."
   :pathname "tests/"
   :components ((:file "package")
                (:file "manifest-tests")
+               (:file "fetch-tests")
                (:file "org-split-tests")
                (:file "checks-tests"))
   :perform (test-op (op c)

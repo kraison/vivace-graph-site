@@ -1,0 +1,134 @@
+;;;; The whole build, against two throwaway repositories (plan Task 8).
+;;;; Needs Hugo on PATH.
+
+(in-package #:vgsite-tests)
+
+(def-suite build-tests :in vgsite-tests)
+(in-suite build-tests)
+
+(defun init-build-repo (dir files)
+  "Make a git repository at DIR holding FILES, an alist of (path . text),
+in one commit on main.  Returns its file:// URL."
+  (ensure-directories-exist dir)
+  (git-in dir "init" "-b" "main")
+  (git-in dir "config" "user.name" "Test Author")
+  (git-in dir "config" "user.email" "test@example.org")
+  (git-in dir "config" "commit.gpgsign" "false")
+  (loop for (path . text) in files
+        do (write-repo-file dir path text))
+  (git-in dir "add" ".")
+  (git-in dir "commit" "-m" "Fixture")
+  (concatenate 'string "file://" (uiop:native-namestring dir)))
+
+(defun write-build-root (root alpha-url beta-url &key broken)
+  "Lay out a site at ROOT: this checkout's hugo.toml and layouts, a home
+page, and a manifest naming ALPHA-URL and BETA-URL.  With BROKEN, the
+home page links to a page that does not exist."
+  (ensure-directories-exist root)
+  (uiop:copy-file (asdf:system-relative-pathname :vgsite "hugo.toml")
+                  (merge-pathnames "hugo.toml" root))
+  ;; No trailing slash on the source: BSD cp -R would copy the contents
+  ;; of layouts/, not the directory.
+  (uiop:run-program
+   (list "cp" "-R"
+         (string-right-trim
+          "/" (uiop:native-namestring
+               (asdf:system-relative-pathname :vgsite "layouts/")))
+         (uiop:native-namestring root)))
+  (write-repo-file root "content/_index.md"
+                   (format nil "---~%title: \"Home\"~%---~%~%~A~%"
+                           (if broken
+                               "See [nothing](/vivace-graph/nowhere/)."
+                               "Welcome.")))
+  (write-repo-file
+   root "site.sexp"
+   (format nil "(:base-url \"https://www.chatsubolabs.com/vivace-graph/\"
+ :public-repos (\"alpha\" \"beta\")
+ :repos ((:name \"alpha\" :url ~S :ref \"main\"
+          :pages ((\"README.md\" :section \"libraries/alpha\"
+                                 :slug \"_index\" :title \"alpha\")
+                  (\"docs/a.md\" :section \"libraries/alpha\"))
+          :changelog \"CHANGELOG.md\")
+         (:name \"beta\" :url ~S :ref \"main\"
+          :pages ((\"README.md\" :section \"libraries/beta\"
+                                 :slug \"_index\" :title \"beta\")))))"
+           alpha-url beta-url)))
+
+(defmacro with-build-fixture ((root alpha beta cache &key broken)
+                              &body body)
+  "Bind ROOT to a site root over two fixture repositories, whose
+directories are ALPHA and BETA, and CACHE to an empty fetch cache."
+  (let ((tmp (gensym "TMP")))
+    `(with-temp-dir (,tmp)
+       (let* ((,root (merge-pathnames "site/" ,tmp))
+              (,alpha (merge-pathnames "alpha/" ,tmp))
+              (,beta (merge-pathnames "beta/" ,tmp))
+              (,cache (merge-pathnames "cache/" ,tmp)))
+         (write-build-root
+          ,root
+          (init-build-repo
+           ,alpha
+           `(("README.md" . ,(format nil "# alpha~%~%Read [a](docs/a.md).~%"))
+             ("docs/a.md" . ,(format nil "# A~%~%Back to [b](../README.md).~%"))
+             ("CHANGELOG.md"
+              . ,(format nil "# Changelog~%~%## [Unreleased]~%~%- New.~%"))))
+          (init-build-repo
+           ,beta
+           `(("README.md" . ,(format nil "# beta~%~%Hello.~%"))))
+          :broken ,broken)
+         ,@body))))
+
+(defun public-file (root path)
+  "The pathname of PATH under ROOT's public/ directory."
+  (merge-pathnames (concatenate 'string "public/" path) root))
+
+(defun tree-snapshot (dir)
+  "A sorted list of (relative-path . contents) for every file under DIR."
+  (let ((root (uiop:ensure-directory-pathname dir))
+        (files '()))
+    (labels ((walk (d)
+               (dolist (f (uiop:directory-files d))
+                 (push (cons (enough-namestring f root)
+                             (uiop:read-file-string f))
+                       files))
+               (mapc #'walk (uiop:subdirectories d))))
+      (walk root))
+    (sort files #'string< :key #'car)))
+
+(test build-produces-pages
+  (with-build-fixture (root alpha beta cache)
+    (let ((problems (vgsite:build :root root :cache cache :words nil)))
+      (is (null problems))
+      (is-true (probe-file (public-file root "libraries/alpha/index.html")))
+      (is-true (probe-file (public-file root "libraries/alpha/a/index.html")))
+      (is-true (probe-file (public-file root "libraries/beta/index.html")))
+      (is-true (probe-file
+                (public-file root "news/releases/alpha/index.html"))))))
+
+(test build-records-shas
+  (with-build-fixture (root alpha beta cache)
+    (vgsite:build :root root :cache cache :words nil)
+    (let ((info (uiop:read-file-string
+                 (merge-pathnames "build/build-info.sexp" root))))
+      (is (search (git-in alpha "rev-parse" "HEAD") info))
+      (is (search (git-in beta "rev-parse" "HEAD") info)))))
+
+(test build-is-deterministic
+  (with-build-fixture (root alpha beta cache)
+    (vgsite:build :root root :cache cache :words nil)
+    (let ((first (tree-snapshot (merge-pathnames "public/" root))))
+      (vgsite:build :root root :cache cache :words nil)
+      (let ((second (tree-snapshot (merge-pathnames "public/" root))))
+        (is (plusp (length first)))
+        (is (equal first second))))))
+
+(test build-fails-on-a-problem
+  (with-build-fixture (root alpha beta cache :broken t)
+    (let ((problems (vgsite:build :root root :cache cache :words nil)))
+      (is (some (lambda (p) (search "broken link" p)) problems)))))
+
+(test strict-build-needs-a-word-list
+  (with-build-fixture (root alpha beta cache)
+    (let ((problems (vgsite:build :root root :cache cache :words nil
+                                  :strict t)))
+      (is (some (lambda (p) (search "VGSITE_WORDS" p)) problems)))))

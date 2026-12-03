@@ -31,3 +31,10 @@ Notable changes to the site and its build. Format follows
 - **Release notes** (#1): `release-notes` turns a repository's
   changelog into a page, without its title and with its relative links
   resolved.
+- **The build** (#1): `scripts/build.sh` runs `build`, which fetches
+  every repository in `site.sexp`, places pages, release notes and the
+  API reference under `build/`, runs Hugo into `public/`, and checks
+  the result. It records each repository's SHA in
+  `build/build-info.sexp`, and two builds of the same SHAs are
+  identical. Placeholder layouts and section pages stand in until the
+  theme (#2) and the written pages (#3).

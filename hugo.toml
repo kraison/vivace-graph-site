@@ -1,0 +1,29 @@
+# Hugo configuration for the vivace-graph site.  Generated content
+# (fetched docs, the API reference, release notes) lands in build/ and
+# is mounted beside the hand-written content/ and static/.
+
+baseURL = "https://www.chatsubolabs.com/vivace-graph/"
+title = "VivaceGraph"
+locale = "en"
+disableKinds = ["taxonomy", "term"]
+enableRobotsTXT = true
+
+# Hugo 0.171 refuses Org content unless the policy allows it.
+[security]
+  allowContent = ["text/markdown", "text/html", "text/org"]
+
+[markup.goldmark.renderer]
+  unsafe = false
+
+[[module.mounts]]
+  source = "content"
+  target = "content"
+[[module.mounts]]
+  source = "build/content"
+  target = "content"
+[[module.mounts]]
+  source = "static"
+  target = "static"
+[[module.mounts]]
+  source = "build/static"
+  target = "static"

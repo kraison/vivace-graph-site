@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- Placeholder layout until the theme (vivace-graph-site#2). -->
+<html lang="{{ site.Language.Locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
+</head>
+<body>
+  <header>
+    <a href="{{ "" | relURL }}">{{ site.Title }}</a>
+    {{- /* Only the sections this build has, so no link is broken. */}}
+    {{- $nav := slice (dict "path" "docs" "label" "Docs")
+                      (dict "path" "libraries" "label" "Libraries")
+                      (dict "path" "api" "label" "API")
+                      (dict "path" "news" "label" "News") }}
+    {{- range $item := $nav }}
+      {{- with site.GetPage $item.path }}
+    · <a href="{{ .RelPermalink }}">{{ $item.label }}</a>
+      {{- end }}
+    {{- end }}
+  </header>
+  <main>
+    {{ block "main" . }}{{ end }}
+  </main>
+</body>
+</html>

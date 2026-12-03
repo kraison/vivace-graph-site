@@ -12,7 +12,9 @@
 set -u
 
 HERE="$(cd "$(dirname "$0")/.." && pwd -P)"
-export CL_SOURCE_REGISTRY="$HERE//:"
+# The checkout's directory only, not a tree: build/src holds the
+# fetched repositories, whose .asd files must not be found here.
+export CL_SOURCE_REGISTRY="$HERE/:"
 TARGET="${1:-vgsite-tests}"
 
 exec sbcl --dynamic-space-size 2048 --non-interactive \

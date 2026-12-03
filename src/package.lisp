@@ -31,4 +31,6 @@
    #:make-resolver
    #:place-pages
    ;; changelog
-   #:release-notes))
+   #:release-notes
+   ;; build
+   #:build #:build-error))

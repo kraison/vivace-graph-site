@@ -39,13 +39,15 @@ The survey team observed pump-7 standing in field-3.
 
 A pump standing in a flooded field is at risk. The home page writes
 this rule short, as `(<- (at-risk ?pump) (located-in ?pump ?field)
-(flooded ?field))`. Here it is as the engine stores it: a head that
-says what the rule concludes and a body that says what it needs, each
-naming the claim family, the subject's kind and the relation.
+(flooded ?field))`. Here it is in full, as Lisp forms: a head that says
+what the rule concludes and a body that says what it needs, each naming
+the claim family, the subject's kind and the relation. The engine
+stores a rule as text, the way a language model or another program
+sends one, and prints forms like these to that text.
 
-The text could come from a person or from a language model, so the
-engine does not take it on trust. It screens the text as it screens a
-query a model sends it, compiles it, and reports what the rule reads.
+Whoever wrote it, the engine does not take a rule on trust. It screens
+the text as it screens a query a model sends it, compiles it, and
+reports what the rule reads.
 
 {{< guide "2-rules.lisp" "check" >}}
 {{< guide-output "2-rules.lisp" "check" >}}

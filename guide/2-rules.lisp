@@ -29,11 +29,12 @@
   :stored)
 
 ;;; step: check
-(defparameter *head* "(claim ?d field-claim \"pump\" ?p \"at-risk\" nil nil)")
+(defparameter *head* '(claim ?d field-claim "pump" ?p "at-risk" nil nil))
 (defparameter *body*
-  "(claim ?a field-claim \"pump\" ?p \"located-in\" \"field\" ?f)
-   (claim ?b field-claim \"field\" ?f \"flooded\" nil nil)
-   (claim-current ?a) (claim-current ?b)")
+  '((claim ?a field-claim "pump" ?p "located-in" "field" ?f)
+    (claim ?b field-claim "field" ?f "flooded" nil nil)
+    (claim-current ?a)
+    (claim-current ?b)))
 (graph-db.rules:compiled-rule-reads
  (graph-db.rules:compile-rule
   *graph* (graph-db.rules:make-rule-spec :name "at-risk" :version "1"

@@ -164,3 +164,5 @@ Notable changes to the site and its build. Format follows
   changes, since `scripts/pins.sh` loads them.
 - **Part 3's add and remove lines** (#6) name their scope, `local`, so
   removing the server does not depend on the client's default.
+- **Try it, part 2** writes its rule as Lisp forms rather than strings,
+  now that the engine takes them (kraison/vivace-graph#531).

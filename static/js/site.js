@@ -1,5 +1,5 @@
 // The site's one script (theme plan): the theme switch, Copy buttons,
-// the "On this page" box and search.
+// the "On this page" box, search and the API filter.
 // Every page reads without it; the controls it drives start hidden.
 (function () {
   "use strict";
@@ -206,8 +206,44 @@
     box.hidden = false;
   }
 
+  // An API package's filter: an entry is an h3 and what follows it up to
+  // the next; those whose name lacks the text are hidden.
+  function filter() {
+    var input = document.querySelector("[data-filter]");
+    var article = input && input.closest("article");
+    if (!article) return;
+    var entries = [];
+    var entry = null;
+    Array.prototype.forEach.call(article.children, function (el) {
+      if (el.tagName === "H3") {
+        entry = { name: el.textContent.toLowerCase(), parts: [el] };
+        entries.push(entry);
+      } else if (entry && !el.matches(".source, .prevnext")) {
+        entry.parts.push(el);
+      }
+    });
+    var none = document.createElement("p");
+    none.className = "none";
+    none.hidden = true;
+    input.parentNode.insertBefore(none, input.nextSibling);
+    input.addEventListener("input", function () {
+      var query = input.value.trim().toLowerCase();
+      var left = 0;
+      entries.forEach(function (e) {
+        var hide = query !== "" && e.name.indexOf(query) < 0;
+        if (!hide) left += 1;
+        e.parts.forEach(function (el) { el.hidden = hide; });
+      });
+      none.textContent = "No symbol in this package has \u201c" + query +
+        "\u201d in its name.";
+      none.hidden = left > 0;
+    });
+    input.hidden = false;
+  }
+
   themeSwitch();
   copyButtons();
   contents();
   search();
+  filter();
 })();

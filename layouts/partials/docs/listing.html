@@ -1,0 +1,29 @@
+{{- /* What a section page lists below its own text: the API index its
+       packages with their docstring counts, News every note and article,
+       and any other section with no text of its own its pages. */ -}}
+{{- if eq .Section "api" }}
+<dl class="packages">
+  {{- range .RegularPages.ByWeight }}
+  <dt><a href="{{ .RelPermalink }}">{{ lower .Title }}</a></dt>
+  {{- with findRE `^[^.]*exported symbols?[^.]*\.` .Plain 1 }}
+  <dd>{{ index . 0 }}</dd>
+  {{- end }}
+  {{- end }}
+</dl>
+{{- else if and (eq .Section "news") (eq . .FirstSection) }}
+<ul class="news">
+  {{- range .RegularPagesRecursive.ByWeight }}
+  <li><a href="{{ .RelPermalink }}">{{ .Title }}</a>
+    <span class="where">{{ .CurrentSection.Title }}</span></li>
+  {{- end }}
+</ul>
+{{- else if not .Content }}
+<ul class="children">
+  {{- range .Sections.ByWeight }}
+  <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
+  {{- end }}
+  {{- range .RegularPages.ByWeight }}
+  <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
+  {{- end }}
+</ul>
+{{- end }}

@@ -361,3 +361,28 @@ up to its closing tag of the same name; \"\" when there is none."
       (is (equal (built-page-urls root) urls))
       ;; A word only in a page's body is in the index.
       (is (search "World body." index)))))
+
+;;; API, release notes and news (theme plan, Task 6).
+
+(test api-index-lists-packages
+  (with-build-fixture (root alpha beta cache)
+    (vgsite:build :root root :cache cache :words nil)
+    (let ((list (html-section (public-text root "api/index.html")
+                              "packages")))
+      (is (search "/vivace-graph/api/alpha-sample/" list))
+      (is (cl-ppcre:scan "1 of 1 exported symbols? ha(?:s|ve) a docstring"
+                         list)))))
+
+(test api-page-has-a-filter-not-contents
+  (with-build-fixture (root alpha beta cache)
+    (vgsite:build :root root :cache cache :words nil)
+    (let ((page (public-text root "api/alpha-sample/index.html")))
+      (is (cl-ppcre:scan "<input[^>]* data-filter" page))
+      (is-false (search "data-toc" page)))))
+
+(test news-lists-release-notes
+  (with-build-fixture (root alpha beta cache)
+    (vgsite:build :root root :cache cache :words nil)
+    (is (search "/vivace-graph/news/releases/alpha/"
+                (html-section (public-text root "news/index.html")
+                              "news")))))

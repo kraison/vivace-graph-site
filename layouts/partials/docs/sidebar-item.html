@@ -1,8 +1,9 @@
 {{- /* One page in the sidebar.  "Chapter 8: Indexing" shows as item 8,
-       "Indexing"; other titles go unnumbered. */ -}}
+       "Indexing"; other titles go unnumbered, API packages lower-case. */ -}}
 {{- $item := .item }}
 {{- $title := $item.LinkTitle }}
 {{- $number := "" }}
+{{- if eq $item.Section "api" }}{{ $title = lower $title }}{{ end }}
 {{- with findRESubmatch `^Chapter (\d+): (.+)$` $title 1 }}
   {{- $number = index (index . 0) 1 }}
   {{- $title = index (index . 0) 2 }}

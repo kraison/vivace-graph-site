@@ -1,5 +1,7 @@
 {{- /* Every page but the home page: sidebar, article, and the "On this
-       page" box that site.js fills from the article's headings. */ -}}
+       page" box that site.js fills from the article's headings.  An API
+       package has a filter instead: one has 812 entries. */ -}}
+{{- $package := and (eq .Section "api") (not .IsSection) }}
 <div class="docs">
   {{ partial "docs/sidebar.html" . }}
   <article{{ if and .File (eq .File.Ext "org") }} class="org"{{ end }}>
@@ -8,12 +10,18 @@
     <p class="part">{{ . }}</p>
     {{- end }}
     <h1>{{ .Title }}</h1>
+    {{- if $package }}
+    <input class="filter" type="search" placeholder="Filter this package"
+           aria-label="Filter this package's symbols" data-filter hidden>
+    {{- end }}
     {{ .Content }}
-    {{- if and .IsSection (not .Content) }}
-    {{ partial "docs/children.html" . }}
+    {{- if .IsSection }}
+    {{ partial "docs/listing.html" . }}
     {{- end }}
     {{ partial "docs/source.html" . }}
     {{ partial "docs/prevnext.html" . }}
   </article>
+  {{- if not $package }}
   <nav class="margin" aria-label="On this page" data-toc hidden></nav>
+  {{- end }}
 </div>

@@ -7,6 +7,10 @@ Notable changes to the site and its build. Format follows
 
 ### Added
 
+- **API and News pages** (#2): the API index lists each package with
+  how many of its exported symbols have a docstring, and a package page
+  has a field that filters its entries by name in place of an "On this
+  page" box. News lists every release note and article.
 - **Search** (#2): the home page also writes `index.json`, each page's
   title, section and first 400 words, and the header's search field
   fetches it on first use. Pages whose title has every word come first,

@@ -7,6 +7,10 @@ Notable changes to the site and its build. Format follows
 
 ### Added
 
+- **Guide pins** (#523): `manifest-pins`, `write-pins`, `pins-error`,
+  `url` in `build.json`, and `scripts/pins.sh` for resolving and
+  printing repository commit pins.
+
 - **The third-party check** (#2): `check-site` reports anything a page
   would load from another site (an image, a script, a stylesheet), so
   no page makes a reader's browser call out.

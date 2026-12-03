@@ -56,15 +56,17 @@ list of (:name :ref :sha) plists, in manifest order."
 
 (defun write-build-json (path shas)
   "Write SHAS, a list of (repo sha), to PATH as JSON for the theme's
-footer: {\"repos\": [{\"name\", \"ref\", \"sha\"}, ...]} in manifest
-order.  YAML-QUOTE's escapes are valid JSON."
+footer: {\"repos\": [{\"name\", \"url\", \"ref\", \"sha\"}, ...]} in
+manifest order.  YAML-QUOTE's escapes are valid JSON."
   (with-open-file (s path :direction :output :if-exists :supersede
                           :external-format :utf-8)
     (write-string "{\"repos\": [" s)
     (loop for (repo sha) in shas
           for first = t then nil
-          do (format s "~:[, ~;~]{\"name\": ~A, \"ref\": ~A, \"sha\": ~A}"
+          do (format s "~:[, ~;~]{\"name\": ~A, \"url\": ~A, ~
+                        \"ref\": ~A, \"sha\": ~A}"
                      first (yaml-quote (repo-name repo))
+                     (yaml-quote (repo-url repo))
                      (yaml-quote (repo-ref repo)) (yaml-quote sha)))
     (format s "]}~%")))
 

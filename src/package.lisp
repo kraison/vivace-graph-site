@@ -36,4 +36,6 @@
    #:highlight-lisp
    #:highlight-site
    ;; build
-   #:build #:build-error))
+   #:build #:build-error
+   ;; pins
+   #:manifest-pins #:write-pins #:pins-error))

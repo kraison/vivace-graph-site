@@ -11,3 +11,6 @@ Notable changes to the site and its build. Format follows
   each repository, its ref and the files it publishes. It refuses a
   missing key, an unknown key or a duplicate repository, and never
   evaluates `#.`.
+- **Splitting the manual** (#1): `add-heading-ids` gives every Org
+  heading a stable `CUSTOM_ID`, and `split-org` turns a manual into one
+  page per chapter, folding part headings into front matter.

@@ -11,4 +11,7 @@
    #:repo-changelog #:repo-api
    #:page-spec #:page-spec-source #:page-spec-section #:page-spec-slug
    #:page-spec-title #:page-spec-weight #:page-spec-split
-   #:find-repo))
+   #:find-repo
+   ;; org-split
+   #:add-heading-ids
+   #:split-org))

@@ -10,7 +10,8 @@ docs into Hugo content, and checks the site Hugo builds."
   :serial t
   :pathname "src/"
   :components ((:file "package")
-               (:file "manifest"))
+               (:file "manifest")
+               (:file "org-split"))
   :in-order-to ((test-op (test-op "vgsite/tests"))))
 
 (defsystem "vgsite/tests"
@@ -20,7 +21,8 @@ docs into Hugo content, and checks the site Hugo builds."
   :serial t
   :pathname "tests/"
   :components ((:file "package")
-               (:file "manifest-tests"))
+               (:file "manifest-tests")
+               (:file "org-split-tests"))
   :perform (test-op (op c)
              (unless (symbol-call :fiveam :run!
                                   (find-symbol "VGSITE-TESTS"

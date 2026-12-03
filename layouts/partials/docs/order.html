@@ -1,0 +1,27 @@
+{{- /* A section's regular pages in reading order: those at its root by
+       weight, then each folder's in turn (a library's how-to/, ...).
+       The sidebar and the previous and next links share it. */ -}}
+{{- $section := . }}
+{{- $dir := "" }}
+{{- with $section.File }}{{ $dir = .Dir }}{{ end }}
+{{- $root := slice }}
+{{- $folders := slice }}
+{{- range $section.RegularPages.ByWeight }}
+  {{- $folder := "" }}
+  {{- with .File }}{{ $folder = strings.TrimPrefix $dir .Dir }}{{ end }}
+  {{- if eq $folder "" }}
+    {{- $root = $root | append . }}
+  {{- else if not (in $folders $folder) }}
+    {{- $folders = $folders | append $folder }}
+  {{- end }}
+{{- end }}
+{{- $order := $root }}
+{{- range sort $folders }}
+  {{- $folder := . }}
+  {{- range $section.RegularPages.ByWeight }}
+    {{- if and .File (eq (strings.TrimPrefix $dir .File.Dir) $folder) }}
+      {{- $order = $order | append . }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+{{- return $order }}

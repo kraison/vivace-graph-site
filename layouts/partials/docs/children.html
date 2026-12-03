@@ -1,0 +1,9 @@
+{{- /* A section page with no text of its own lists what it holds. */ -}}
+<ul class="children">
+  {{- range .Sections.ByWeight }}
+  <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
+  {{- end }}
+  {{- range .RegularPages.ByWeight }}
+  <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
+  {{- end }}
+</ul>

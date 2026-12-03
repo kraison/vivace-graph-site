@@ -1,0 +1,19 @@
+{{- /* Every page but the home page: sidebar, article, and the "On this
+       page" box that site.js fills from the article's headings. */ -}}
+<div class="docs">
+  {{ partial "docs/sidebar.html" . }}
+  <article{{ if and .File (eq .File.Ext "org") }} class="org"{{ end }}>
+    {{ partial "docs/crumbs.html" . }}
+    {{- with .Params.part }}
+    <p class="part">{{ . }}</p>
+    {{- end }}
+    <h1>{{ .Title }}</h1>
+    {{ .Content }}
+    {{- if and .IsSection (not .Content) }}
+    {{ partial "docs/children.html" . }}
+    {{- end }}
+    {{ partial "docs/source.html" . }}
+    {{ partial "docs/prevnext.html" . }}
+  </article>
+  <nav class="margin" aria-label="On this page" data-toc hidden></nav>
+</div>

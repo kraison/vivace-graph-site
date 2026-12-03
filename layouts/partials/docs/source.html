@@ -1,0 +1,13 @@
+{{- /* SOURCE is <repo>/<path>@<sha> (src/content.lisp). */ -}}
+{{- with .Params.source }}
+  {{- with index (findRESubmatch `^([^/]+)/(.+)@([0-9a-f]+)$` . 1) 0 }}
+    {{- $repo := index . 1 }}
+    {{- $path := index . 2 }}
+    {{- $sha := index . 3 }}
+<p class="source">Built from <a href="https://github.com/kraison/{{ $repo }}/blob/{{ $sha }}/{{ $path }}">{{ $path }}</a>
+  in {{ $repo }} at {{ substr $sha 0 7 }}.
+    {{- with $.CurrentSection }}
+      {{- with .Params.author }} {{ $.CurrentSection.Title }} was written by {{ . }}.{{ end }}
+    {{- end }}</p>
+  {{- end }}
+{{- end }}

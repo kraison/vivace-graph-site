@@ -1,13 +1,1 @@
-{{ define "main" }}
-<article>
-  <h1>{{ .Title }}</h1>
-  {{ .Content }}
-  {{ with .Pages }}
-  <ul>
-    {{ range .ByWeight }}
-    <li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
-    {{ end }}
-  </ul>
-  {{ end }}
-</article>
-{{ end }}
+{{ define "main" }}{{ partial "docs/page.html" . }}{{ end }}

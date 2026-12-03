@@ -1,4 +1,5 @@
-// The site's one script (theme plan): the theme switch and Copy buttons.
+// The site's one script (theme plan): the theme switch, Copy buttons
+// and the "On this page" box.
 // Every page reads without it; the controls it drives start hidden.
 (function () {
   "use strict";
@@ -57,6 +58,35 @@
     });
   }
 
+  // "On this page": the article's top two heading levels that have ids.
+  // A page with fewer than two such headings gets no box.
+  function contents() {
+    var box = document.querySelector("[data-toc]");
+    var article = document.querySelector(".docs article");
+    if (!box || !article) return;
+    var found = article.querySelectorAll("h2[id], h3[id], h4[id]");
+    var top = 9;
+    found.forEach(function (h) { top = Math.min(top, level(h)); });
+    var heads = Array.prototype.filter.call(found, function (h) {
+      return level(h) <= top + 1;
+    });
+    if (heads.length < 2) return;
+    var title = document.createElement("h2");
+    title.textContent = "On this page";
+    box.appendChild(title);
+    heads.forEach(function (h) {
+      var a = document.createElement("a");
+      a.href = "#" + h.id;
+      a.textContent = h.textContent;
+      if (level(h) > top) a.className = "sub";
+      box.appendChild(a);
+    });
+    box.hidden = false;
+  }
+
+  function level(heading) { return Number(heading.tagName.charAt(1)); }
+
   themeSwitch();
   copyButtons();
+  contents();
 })();

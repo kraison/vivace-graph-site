@@ -7,6 +7,12 @@ Notable changes to the site and its build. Format follows
 
 ### Added
 
+- **Docs pages** (#2): every page but the home page has a sidebar of
+  the pages around it (the manual grouped by part, a library's pages by
+  folder), crumbs, a link to the source file at the commit it was built
+  from, previous and next links in the sidebar's order, and an "On this
+  page" box built from its headings. The manual's pages name its
+  author. On a phone the article comes first.
 - **The home page** (#2): mockup E's intro, the five-step loop between
   a model and the engine, what the engine does, the ways in and the
   libraries. Its words live in `data/home.toml`. A way in appears once

@@ -1,0 +1,8 @@
+{{- /* A page's name in the sidebar and crumbs: its nav name when it is
+       in the nav (the docs index is the README, titled VivaceGraph). */ -}}
+{{- $page := . }}
+{{- $label := .LinkTitle }}
+{{- range site.Menus.main }}
+  {{- if and .Page (eq .Page $page) }}{{ $label = .Name }}{{ end }}
+{{- end }}
+{{- return $label }}

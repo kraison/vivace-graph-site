@@ -32,11 +32,11 @@ in one commit on main.  Returns its file:// URL."
              (string-right-trim "/" (uiop:native-namestring dir))
              (uiop:native-namestring root))))))
 
-(defun write-build-root (root alpha-url beta-url &key broken pages)
+(defun write-build-root (root alpha-url beta-url &key broken pages manual)
   "Lay out a site at ROOT: this checkout's hugo.toml and theme, a home
 page, PAGES (an alist of content path and text), and a manifest naming
 ALPHA-URL and BETA-URL.  With BROKEN, the home page links to a page that
-does not exist."
+does not exist; with MANUAL, alpha's manual is split into docs/manual/."
   (ensure-directories-exist root)
   (uiop:copy-file (asdf:system-relative-pathname :vgsite "hugo.toml")
                   (merge-pathnames "hugo.toml" root))
@@ -57,19 +57,33 @@ does not exist."
  :repos ((:name \"alpha\" :url ~S :ref \"main\"
           :pages ((\"README.md\" :section \"libraries/alpha\"
                                  :slug \"_index\" :title \"alpha\")
-                  (\"docs/a.md\" :section \"libraries/alpha\"))
+                  (\"docs/a.md\" :section \"libraries/alpha\")~@[
+                  ~A~])
           :changelog \"CHANGELOG.md\"
           :api (:systems (\"alpha-sample\") :packages (\"ALPHA-SAMPLE\")))
          (:name \"beta\" :url ~S :ref \"main\"
           :pages ((\"README.md\" :section \"libraries/beta\"
                                  :slug \"_index\" :title \"beta\")))))"
-           alpha-url beta-url)))
+           alpha-url
+           (and manual
+                (concatenate 'string "(\"docs/manual.org\" :section \"docs\""
+                             " :slug \"manual\" :split :chapters)"))
+           beta-url)))
 
-(defmacro with-build-fixture ((root alpha beta cache &key broken pages)
+(defparameter *fixture-manual*
+  (format nil "#+TITLE: The Manual~%#+AUTHOR: Ada Writer~%~%Preface.~%~%~
+               * Part I: Basics~%~%** Chapter 1: Hello~%Hello body.~%~%~
+               *** First steps~%Steps.~%~%*** Second steps~%More.~%~%~
+               ** Chapter 2: World~%World body.~%~%~
+               * Part II: More~%~%** Chapter 3: Again~%Again body.~%")
+  "Alpha's manual: two parts, three chapters, by Ada Writer.")
+
+(defmacro with-build-fixture ((root alpha beta cache
+                               &key broken pages manual)
                               &body body)
   "Bind ROOT to a site root over two fixture repositories, whose
 directories are ALPHA and BETA, and CACHE to an empty fetch cache.
-PAGES is passed to WRITE-BUILD-ROOT."
+BROKEN, PAGES and MANUAL are passed to WRITE-BUILD-ROOT."
   (let ((tmp (gensym "TMP")))
     `(with-temp-dir (,tmp)
        (let* ((,root (merge-pathnames "site/" ,tmp))
@@ -82,6 +96,7 @@ PAGES is passed to WRITE-BUILD-ROOT."
            ,alpha
            `(("README.md" . ,(format nil "# alpha~%~%Read [a](docs/a.md).~%"))
              ("docs/a.md" . ,(format nil "# A~%~%Back to [b](../README.md).~%"))
+             ("docs/manual.org" . ,*fixture-manual*)
              ("CHANGELOG.md"
               . ,(format nil "# Changelog~%~%## [Unreleased]~%~%- New.~%"))
              ;; A system for the API reference's child image to load.
@@ -96,7 +111,7 @@ PAGES is passed to WRITE-BUILD-ROOT."
           (init-build-repo
            ,beta
            `(("README.md" . ,(format nil "# beta~%~%Hello.~%"))))
-          :broken ,broken :pages ,pages)
+          :broken ,broken :pages ,pages :manual ,manual)
          ,@body))))
 
 (defun public-file (root path)
@@ -272,3 +287,50 @@ up to its closing tag of the same name; \"\" when there is none."
     (let ((ways (html-section (public-text root "index.html") "ways")))
       (is (search "Try it</h2>" ways))
       (is-false (search "Concepts</h2>" ways)))))
+
+;;; Docs pages (theme plan, Task 3).
+
+(defun chapter-2 (root)
+  "The text of the fixture manual's second chapter page."
+  (public-text root "docs/manual/chapter-2-world/index.html"))
+
+(test chapter-has-the-sidebar
+  (with-build-fixture (root alpha beta cache :manual t)
+    (is (null (vgsite:build :root root :cache cache :words nil)))
+    (let* ((side (html-section (chapter-2 root) "side"))
+           (order (mapcar (lambda (s) (search s side))
+                          '("Basics" ">Hello<" "World<" "More" ">Again<"))))
+      ;; Every name present, parts before their chapters, in order.
+      (is (and (every #'identity order) (apply #'< order)))
+      (is (cl-ppcre:scan "aria-current=\"page\"[^>]*>(?:<[^>]+>)*World<"
+                         side)))))
+
+(test chapter-has-crumbs-and-part
+  (with-build-fixture (root alpha beta cache :manual t)
+    (vgsite:build :root root :cache cache :words nil)
+    (let ((page (chapter-2 root)))
+      (is (search ">The Manual</a>" (html-section page "crumbs")))
+      (is (search "Part I: Basics" (html-section page "part"))))))
+
+(test chapter-links-prev-and-next
+  (with-build-fixture (root alpha beta cache :manual t)
+    (vgsite:build :root root :cache cache :words nil)
+    (let ((links (html-section (chapter-2 root) "prevnext")))
+      (is (search "/vivace-graph/docs/manual/chapter-1-hello/" links))
+      (is (search "/vivace-graph/docs/manual/chapter-3-again/" links)))))
+
+(test source-links-to-github
+  (with-build-fixture (root alpha beta cache :manual t)
+    (vgsite:build :root root :cache cache :words nil)
+    (let ((sha (git-in alpha "rev-parse" "HEAD")))
+      (is (search (format nil "https://github.com/kraison/alpha/blob/~A/~
+                               docs/a.md" sha)
+                  (public-text root "libraries/alpha/a/index.html")))
+      (is (search (format nil "https://github.com/kraison/alpha/blob/~A/~
+                               docs/manual.org" sha)
+                  (chapter-2 root))))))
+
+(test manual-credits-its-author
+  (with-build-fixture (root alpha beta cache :manual t)
+    (vgsite:build :root root :cache cache :words nil)
+    (is (search "Ada Writer" (html-section (chapter-2 root) "source")))))

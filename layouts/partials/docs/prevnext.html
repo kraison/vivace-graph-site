@@ -1,0 +1,20 @@
+{{- /* Neighbours in the sidebar's order, for regular pages. */ -}}
+{{- if not .IsSection }}
+  {{- $order := partial "docs/order.html" .CurrentSection }}
+  {{- $at := -1 }}
+  {{- range $i, $p := $order }}{{ if eq $p $ }}{{ $at = $i }}{{ end }}{{ end }}
+  {{- if ge $at 0 }}
+<nav class="prevnext" aria-label="Previous and next">
+    {{- if gt $at 0 }}
+      {{- with index $order (sub $at 1) }}
+  <a class="prev" href="{{ .RelPermalink }}">Previous: {{ .LinkTitle }}</a>
+      {{- end }}
+    {{- end }}
+    {{- if lt (add $at 1) (len $order) }}
+      {{- with index $order (add $at 1) }}
+  <a class="next" href="{{ .RelPermalink }}">Next: {{ .LinkTitle }}</a>
+      {{- end }}
+    {{- end }}
+</nav>
+  {{- end }}
+{{- end }}

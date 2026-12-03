@@ -1,0 +1,60 @@
+{{- /* The pages around this one: a library's own pages, grouped by
+       folder; elsewhere the top section's pages, then its subsections.
+       A subsection lists its pages when they have parts (the manual,
+       grouped by part) or the reader is in it. */ -}}
+{{- $page := . }}
+{{- $first := .FirstSection }}
+{{- $section := $first }}
+{{- if and (eq $first.Section "libraries") (ne .CurrentSection $first) }}
+  {{- $section = .CurrentSection }}
+{{- end }}
+{{- $label := partial "docs/label.html" $section }}
+<nav class="side" aria-label="{{ $label }}">
+  <h2><a href="{{ $section.RelPermalink }}"
+    {{- if eq $section $page }} aria-current="page"{{ end }}>{{ $label }}</a></h2>
+  {{- $order := partial "docs/order.html" $section }}
+  {{- $dir := "" }}
+  {{- with $section.File }}{{ $dir = .Dir }}{{ end }}
+  {{- $folder := "" }}
+  <ol>
+  {{- range $order }}
+    {{- $here := "" }}
+    {{- with .File }}{{ $here = strings.TrimPrefix $dir .Dir }}{{ end }}
+    {{- if ne $here $folder }}
+      {{- $folder = $here }}
+  </ol>
+  <h3>{{ humanize (strings.TrimSuffix "/" $folder) }}</h3>
+  <ol>
+    {{- end }}
+    {{ partial "docs/sidebar-item.html" (dict "item" . "page" $page) }}
+  {{- end }}
+  </ol>
+  {{- range $section.Sections.ByWeight }}
+    {{- $sub := . }}
+  <h3><a href="{{ .RelPermalink }}"
+    {{- if eq $sub $page }} aria-current="page"{{ end }}>{{ .LinkTitle }}</a></h3>
+    {{- $parts := slice }}
+    {{- range .RegularPages.ByWeight }}
+      {{- with .Params.part }}
+        {{- if not (in $parts .) }}{{ $parts = $parts | append . }}{{ end }}
+      {{- end }}
+    {{- end }}
+    {{- $open := or $parts (eq $page.CurrentSection $sub) }}
+    {{- range $parts }}
+      {{- $part := . }}
+  <h4>{{ replaceRE `^Part [IVXLCDM]+: ` "" $part }}</h4>
+  <ol>
+      {{- range where $sub.RegularPages.ByWeight "Params.part" $part }}
+    {{ partial "docs/sidebar-item.html" (dict "item" . "page" $page) }}
+      {{- end }}
+  </ol>
+    {{- end }}
+    {{- with and $open (where $sub.RegularPages.ByWeight "Params.part" "eq" nil) }}
+  <ol>
+      {{- range . }}
+    {{ partial "docs/sidebar-item.html" (dict "item" . "page" $page) }}
+      {{- end }}
+  </ol>
+    {{- end }}
+  {{- end }}
+</nav>

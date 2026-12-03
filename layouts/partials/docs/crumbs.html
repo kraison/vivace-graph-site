@@ -1,0 +1,13 @@
+{{- $up := slice }}
+{{- range .Ancestors.Reverse }}
+  {{- if not .IsHome }}{{ $up = $up | append . }}{{ end }}
+{{- end }}
+{{- with $up }}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <ol>
+    {{- range . }}
+    <li><a href="{{ .RelPermalink }}">{{ partial "docs/label.html" . }}</a></li>
+    {{- end }}
+  </ol>
+</nav>
+{{- end }}

@@ -1,0 +1,12 @@
+{{- /* One page in the sidebar.  "Chapter 8: Indexing" shows as item 8,
+       "Indexing"; other titles go unnumbered. */ -}}
+{{- $item := .item }}
+{{- $title := $item.LinkTitle }}
+{{- $number := "" }}
+{{- with findRESubmatch `^Chapter (\d+): (.+)$` $title 1 }}
+  {{- $number = index (index . 0) 1 }}
+  {{- $title = index (index . 0) 2 }}
+{{- end }}
+<li{{ if $number }} value="{{ $number }}"{{ else }} class="unnumbered"{{ end }}><a href="{{ $item.RelPermalink }}"
+  {{- if eq $item .page }} aria-current="page"{{ end }}>{{ $title }}</a></li>
+{{- /**/ -}}

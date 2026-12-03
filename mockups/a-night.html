@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup A: Chiba night · VivaceGraph</title>
+<style>
+/* Mockup A: kin to chatsubolabs.com.  Blue-black taken from its neon
+   hero, two neons used only for live elements; Neuropol for the mark. */
+@font-face { font-family: Neuropol; font-display: swap;
+  src: url("https://www.chatsubolabs.com/wp-content/uploads/fonts/NEUROPOL.ttf") format("truetype"); }
+:root {
+  --ground: #0c1620; --panel: #132230; --rule: #22384a;
+  --ink: #dbe7ef; --muted: #8ba2b3; --code: #08111a;
+  --teal: #3fd2c7; --rose: #ff5a7a; --focus: #ffd36b;
+}
+[data-theme="light"] {
+  --ground: #eef3f6; --panel: #ffffff; --rule: #c9d6df;
+  --ink: #142230; --muted: #4f6474; --code: #0e1a24;
+  --teal: #0b8a82; --rose: #d1335a; --focus: #b07800;
+}
+* { box-sizing: border-box; }
+html { background: var(--ground); color: var(--ink);
+  font: 17px/1.6 "Avenir Next", "Helvetica Neue", sans-serif; }
+body { margin: 0; }
+a { color: var(--teal); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, input:focus-visible {
+  outline: 2px solid var(--focus); outline-offset: 2px; }
+code, pre { font-family: "SF Mono", Menlo, monospace; font-size: .86em; }
+
+header.top { display: flex; align-items: center; gap: 28px;
+  padding: 14px 32px; border-bottom: 1px solid var(--rule); }
+.mark { font-family: Neuropol, "Avenir Next", sans-serif; font-size: 22px;
+  letter-spacing: 3px; color: var(--ink); text-decoration: none; }
+nav.main { display: flex; gap: 22px; flex: 1; }
+nav.main a { white-space: nowrap; color: var(--muted); text-decoration: none; font-weight: 500; }
+nav.main a[aria-current] { color: var(--ink); }
+.search { background: var(--panel); border: 1px solid var(--rule);
+  color: var(--ink); border-radius: 4px; padding: 6px 10px; width: 220px; }
+.theme { background: none; border: 1px solid var(--rule); color: var(--muted);
+  border-radius: 4px; padding: 5px 9px; cursor: pointer; }
+.from { color: var(--muted); font-size: 14px; }
+.from a { color: var(--muted); }
+
+.view { display: none; } .view.on { display: block; }
+
+/* Home */
+.hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px;
+  padding: 72px 32px 56px; max-width: 1180px; margin: 0 auto;
+  align-items: center; }
+.hero h1 { font-family: Neuropol, "Avenir Next", sans-serif;
+  font-weight: 400; font-size: 46px; line-height: 1.15; letter-spacing: 2px;
+  margin: 0 0 22px; }
+.hero p { color: var(--muted); max-width: 34em; margin: 0 0 14px; }
+.claim { background: var(--code); border: 1px solid var(--rule);
+  border-radius: 8px; padding: 22px 24px; color: #cfe2ee; }
+.claim pre { margin: 0; white-space: pre; line-height: 1.55; }
+.claim .k { color: #7fb8ff; } .claim .s { color: #ffc27a; }
+.claim .c { color: #5d7586; }
+.timebar { margin-top: 20px; position: relative; height: 64px; }
+.timebar span { white-space: nowrap; }
+.timebar .axis { position: absolute; left: 0; right: 0; top: 34px;
+  border-top: 1px solid #2b4458; }
+.timebar .held { position: absolute; left: 6%; width: 58%; top: 26px;
+  height: 16px; border-radius: 3px; background: var(--teal);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--teal) 60%, transparent); }
+.timebar .gap { position: absolute; left: 66%; width: 30%; top: 26px;
+  height: 16px; border-radius: 3px; border: 1px dashed var(--rose); }
+.timebar span { position: absolute; top: 0; font-size: 12px; color: #8ba2b3;
+  font-family: "SF Mono", Menlo, monospace; }
+.ways { max-width: 1180px; margin: 0 auto 72px; padding: 0 32px;
+  display: grid; grid-template-columns: repeat(3, 1fr); }
+.ways a { padding: 24px 26px 28px; text-decoration: none; color: var(--ink);
+  border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.ways a + a { border-left: 1px solid var(--rule); }
+.ways a:hover { background: var(--panel); }
+.ways h2 { margin: 0 0 6px; font-size: 21px; color: var(--teal); }
+.ways p { margin: 0; color: var(--muted); }
+.libs { max-width: 1180px; margin: 0 auto; padding: 0 32px 80px; }
+.libs h2 { font-size: 18px; margin: 0 0 12px; }
+.libs ul { list-style: none; padding: 0; margin: 0; display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px 32px; }
+.libs li { color: var(--muted); }
+.libs li a { font-family: "SF Mono", Menlo, monospace; }
+
+/* Docs */
+.docs { display: grid; grid-template-columns: 250px minmax(0, 1fr) 200px;
+  gap: 40px; max-width: 1280px; margin: 0 auto; padding: 32px; }
+.side { font-size: 15px; position: sticky; top: 16px; align-self: start; }
+.side h3 { font-size: 13px; color: var(--muted); margin: 18px 0 6px;
+  font-weight: 600; }
+.side ol { list-style: none; margin: 0; padding: 0; }
+.side li a { display: block; padding: 3px 0 3px 12px; color: var(--muted);
+  text-decoration: none; border-left: 2px solid transparent; }
+.side li a[aria-current] { color: var(--ink); border-left-color: var(--teal); }
+article { max-width: 70ch; }
+article h1 { font-size: 34px; line-height: 1.2; margin: 6px 0 18px; }
+article h2 { font-size: 23px; margin: 36px 0 10px; }
+.crumb { color: var(--muted); font-size: 14px; }
+.codeblock { position: relative; background: var(--code); color: #cfe2ee;
+  border: 1px solid var(--rule); border-radius: 6px; margin: 18px 0; }
+.codeblock pre { margin: 0; padding: 16px 18px; overflow-x: auto; }
+.copy { position: absolute; top: 8px; right: 8px; background: var(--panel);
+  color: var(--muted); border: 1px solid var(--rule); border-radius: 4px;
+  font-size: 12px; padding: 3px 8px; cursor: pointer; }
+.toc { font-size: 14px; position: sticky; top: 16px; align-self: start; }
+.toc a { display: block; color: var(--muted); text-decoration: none;
+  padding: 2px 0; }
+.source { color: var(--muted); font-size: 13px; margin-top: 40px;
+  border-top: 1px solid var(--rule); padding-top: 12px; }
+
+/* Try it */
+.try { max-width: 860px; margin: 0 auto; padding: 48px 32px 80px; }
+.try h1 { font-family: Neuropol, "Avenir Next", sans-serif; font-weight: 400;
+  letter-spacing: 2px; font-size: 34px; margin: 0 0 12px; }
+.try > p { color: var(--muted); }
+.steps { counter-reset: s; list-style: none; padding: 0; }
+.steps > li { counter-increment: s; position: relative; padding: 0 0 26px 56px;
+  border-left: 1px solid var(--rule); margin-left: 16px; }
+.steps > li::before { content: counter(s); position: absolute; left: -17px;
+  top: -2px; width: 32px; height: 32px; border-radius: 50%;
+  background: var(--ground); border: 1px solid var(--teal); color: var(--teal);
+  display: grid; place-items: center; font-weight: 600; }
+.steps h2 { font-size: 20px; margin: 0 0 6px; }
+.chat { background: var(--panel); border: 1px solid var(--rule);
+  border-radius: 8px; padding: 6px 18px; }
+.chat p { margin: 10px 0; } .chat b { color: var(--teal); font-weight: 600; }
+
+@media (max-width: 900px) {
+  .hero, .docs { grid-template-columns: 1fr; }
+  .toc, .side { position: static; }
+  .ways { grid-template-columns: 1fr; }
+  header.top { flex-wrap: wrap; }
+  nav.main { order: 3; flex-basis: 100%; overflow-x: auto; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="mark" href="#home">VIVACEGRAPH</a>
+  <nav class="main" aria-label="Site">
+    <a href="#try" data-nav="try">Try it</a><a href="#home">Concepts</a><a href="#docs" data-nav="docs">Docs</a>
+    <a href="#home">Libraries</a><a href="#home">API</a><a href="#home">News</a>
+  </nav>
+  <input class="search" type="search" placeholder="Search the docs" aria-label="Search the docs">
+  <button class="theme" type="button" aria-label="Switch light or dark">Light</button>
+  <span class="from">from <a href="https://www.chatsubolabs.com/">Chatsubo Labs</a></span>
+</header>
+
+<main>
+<section class="view" data-view="home">
+  <div class="hero">
+    <div>
+      <h1>A graph that remembers who said what, and when</h1>
+      <p>VivaceGraph is an ACID graph database in Common Lisp. It stores
+        facts as claims with a source and two time axes, revises them
+        without losing their history, and reasons over them with Prolog
+        rules.</p>
+      <p>Use it as an agent's memory, an ontology store, or a graph
+        embedded in your own program.</p>
+    </div>
+    <div class="claim" aria-label="A belief and an absence, written to an agent's memory">
+<pre><span class="c">;; an agent records what it saw, and what it looked for</span>
+(<span class="k">mem:record-belief</span> g '(:repo . <span class="s">"cl-llm"</span>) <span class="s">"ci-status"</span>
+  '(:verdict . <span class="s">"green"</span>)
+  :producer <span class="s">"claude-code/laptop"</span> :standing :observed)
+(<span class="k">mem:record-absence</span> g '(:repo . <span class="s">"cl-llm"</span>) <span class="s">"release-date"</span>
+  :producer <span class="s">"claude-code/laptop"</span>
+  :standing :searched-empty)</pre>
+      <div class="timebar" aria-hidden="true">
+        <span style="left:6%">ci-status: green</span>
+        <span style="left:66%; top:46px">release-date: none found</span>
+        <div class="axis"></div><div class="held"></div><div class="gap"></div>
+      </div>
+    </div>
+  </div>
+  <div class="ways">
+    <a href="#try"><h2>Try it</h2><p>Give your agent a graph memory in about fifteen minutes.</p></a>
+    <a href="#home"><h2>Concepts</h2><p>Claims, time, absence and rules, explained without Lisp.</p></a>
+    <a href="#docs"><h2>Docs</h2><p>The developer's manual, the rules guide and the API reference.</p></a>
+  </div>
+  <div class="libs">
+    <h2>Libraries</h2>
+    <ul>
+      <li><a href="#home">cl-llm</a>: agent memory, tools and retrieval</li>
+      <li><a href="#home">cl-temporal-extent</a>: time you only partly know</li>
+      <li><a href="#home">vivace-cabinet</a>: a key-value store from the engine's parts</li>
+      <li><a href="#home">cl-mcp</a>: MCP servers and clients, a fork of Abhijit Rao's</li>
+      <li><a href="#home">cl-mcp-server</a>: a Lisp REPL for agents, a fork of Abhijit Rao's</li>
+    </ul>
+  </div>
+</section>
+
+<section class="view" data-view="docs">
+  <div class="docs">
+    <nav class="side" aria-label="Manual">
+      <h3>Getting started</h3>
+      <ol><li><a href="#docs">Introduction</a></li><li><a href="#docs">Quick start</a></li></ol>
+      <h3>Core concepts</h3>
+      <ol><li><a href="#docs">The storage engine</a></li><li><a href="#docs">The object model</a></li>
+        <li><a href="#docs">Transactions</a></li></ol>
+      <h3>Querying and indexing</h3>
+      <ol><li><a href="#docs" aria-current="page">The Prolog query language</a></li>
+        <li><a href="#docs">Writing custom functors</a></li><li><a href="#docs">Indexing</a></li></ol>
+      <h3>Advanced topics</h3>
+      <ol><li><a href="#docs">The REST API</a></li><li><a href="#docs">Replication</a></li>
+        <li><a href="#docs">Temporal extents</a></li></ol>
+    </nav>
+    <article>
+      <div class="crumb">Docs / Manual / Part III</div>
+      <h1>Chapter 6: The Prolog query language</h1>
+      <p>Querying a graph means finding the nodes and edges that fit a
+        pattern. VivaceGraph's queries are Prolog goals: you state what
+        must be true, and the engine finds every way to make it so.</p>
+      <h2 id="unification">Unification</h2>
+      <p>A goal unifies with the database when the engine can bind its
+        variables to make it match an edge.</p>
+      <div class="codeblock"><button class="copy" type="button">Copy</button><pre>(follows ?user ?friend) ; the engine searches for a follows edge,
+                        ; binding ?user to its source and
+                        ; ?friend to its destination.</pre></div>
+      <h2 id="backtracking">Backtracking</h2>
+      <p>When a goal fails, the engine does not give up. It backtracks
+        to the previous goal that succeeded and asks it to succeed a
+        different way, which is how one query finds all of its answers.</p>
+      <div class="source">This page is built from <code>docs/vivace-graph-v3-doc.org</code>
+        at a release tag. The manual was written by Gwang-Jin Kim.</div>
+    </article>
+    <nav class="toc" aria-label="On this page"><a href="#unification">Unification</a><a href="#backtracking">Backtracking</a></nav>
+  </div>
+</section>
+
+<section class="view" data-view="try">
+  <div class="try">
+    <h1>Try it</h1>
+    <p>Fifteen minutes from nothing to an agent with a graph memory, on
+      macOS or Linux.</p>
+    <ol class="steps">
+      <li><h2>Install SBCL</h2>
+        <div class="codeblock"><button class="copy" type="button">Copy</button><pre>brew install sbcl        # or: sudo apt install sbcl</pre></div></li>
+      <li><h2>Install Quicklisp</h2>
+        <div class="codeblock"><button class="copy" type="button">Copy</button><pre>curl -O https://beta.quicklisp.org/quicklisp.lisp
+sbcl --load quicklisp.lisp --eval '(quicklisp-quickstart:install)' --quit</pre></div></li>
+      <li><h2>Fetch the libraries</h2>
+        <div class="codeblock"><button class="copy" type="button">Copy</button><pre>cd ~/quicklisp/local-projects
+git clone -b v5.2.0 https://github.com/kraison/vivace-graph
+git clone https://github.com/kraison/cl-llm
+git clone https://github.com/kraison/cl-temporal-extent
+git clone https://github.com/kraison/cl-mcp
+git clone https://github.com/kraison/opsis</pre></div></li>
+      <li><h2>Give your agent the memory</h2>
+        <div class="codeblock"><button class="copy" type="button">Copy</button><pre>claude mcp add --scope user memory -- \
+  ~/quicklisp/local-projects/cl-llm/scripts/run-memory-mcp.sh</pre></div></li>
+      <li><h2>Talk to it</h2>
+        <div class="chat">
+          <p><b>You:</b> The build is green. Remember that.</p>
+          <p><b>You:</b> Actually it went red an hour ago. What did you believe before?</p>
+          <p><b>You:</b> Did anyone record a release date? Say if you looked and found none.</p>
+        </div></li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<script>
+// Mockup only: hash views, copy buttons and the theme switch.
+function show() {
+  const id = (location.hash || '#home').slice(1);
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.dataset.view === id));
+  document.querySelectorAll('nav.main a').forEach(a =>
+    a.toggleAttribute('aria-current', a.dataset.nav === id));
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', show); show();
+document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', () => {
+  navigator.clipboard?.writeText(b.nextElementSibling.textContent);
+  b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1200);
+}));
+const t = document.querySelector('.theme');
+t.addEventListener('click', () => {
+  const root = document.documentElement;
+  const dark = root.dataset.theme === 'dark';
+  root.dataset.theme = dark ? 'light' : 'dark';
+  t.textContent = dark ? 'Dark' : 'Light';
+});
+</script>
+</body>
+</html>

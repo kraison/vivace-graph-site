@@ -13,6 +13,8 @@ on:
       - "site.sexp"
       - "scripts/check-guide.sh"
       - "scripts/pins.sh"
+      - "src/**"
+      - "vgsite.asd"
       - ".github/workflows/guide.yml"
   pull_request:
     paths:
@@ -21,6 +23,8 @@ on:
       - "site.sexp"
       - "scripts/check-guide.sh"
       - "scripts/pins.sh"
+      - "src/**"
+      - "vgsite.asd"
       - ".github/workflows/guide.yml"
   workflow_dispatch:
   schedule:

@@ -1,0 +1,13 @@
+# Changelog
+
+Notable changes to the site and its build. Format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Added
+
+- **The manifest** (#1): `read-manifest` reads `site.sexp`, which names
+  each repository, its ref and the files it publishes. It refuses a
+  missing key, an unknown key or a duplicate repository, and never
+  evaluates `#.`.

@@ -30,6 +30,14 @@
 (defparameter *highlighted-languages*
   '("lisp" "common-lisp" "prolog"))
 
+(defun entity-string (code)
+  "The character numeric entity CODE names, as a string; U+FFFD for NUL,
+a surrogate or a code past Unicode, as a browser shows them."
+  (string (code-char (if (or (zerop code) (<= #xD800 code #xDFFF)
+                             (> code #x10FFFF))
+                         #xFFFD
+                         code))))
+
 (defun decode-html-entities (text)
   "Decode standard and numeric HTML entities in TEXT in a single pass.
 Unknown named entities are left unchanged."
@@ -51,8 +59,8 @@ Unknown named entities are left unchanged."
                   ((string= named "amp") "&")
                   ((string= named "quot") "\"")
                   ((string= named "apos") "'")))
-           (dec (string (code-char (parse-integer dec :radix 10))))
-           (hex (string (code-char (parse-integer hex :radix 16))))))))))
+           (dec (entity-string (parse-integer dec :radix 10)))
+           (hex (entity-string (parse-integer hex :radix 16)))))))))
 
 (defun write-html-escaped (text stream)
   "Write TEXT to STREAM, escaping only &, < and >."
@@ -152,6 +160,15 @@ callers must pass raw code text without existing HTML tags."
             ((hl-whitespace-p ch)
              (write-char ch out)
              (incf i))
+            ;; A character literal: #\; #\" #\( are no delimiters.
+            ((and (char= ch #\#) (< (1+ i) len)
+                  (char= (char code (1+ i)) #\\))
+             (let ((end (or (position-if #'hl-delimiter-p code
+                                         :start (min len (+ i 3)))
+                            len)))
+               (write-html-escaped (subseq code i end) out)
+               (setf i end
+                     after-open nil)))
             ((char= ch #\;)
              (let ((end (or (position #\Newline code :start i) len)))
                (write-hl-span "hl-c" (subseq code i end) out)

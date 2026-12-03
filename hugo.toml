@@ -47,6 +47,11 @@ enableRobotsTXT = true
 [markup.goldmark.renderer]
   unsafe = false
 
+# Fenced code comes out plain; vgsite's highlight-site colours Lisp and
+# Prolog after Hugo, in the theme's colours.
+[markup.highlight]
+  codeFences = false
+
 [[module.mounts]]
   source = "content"
   target = "content"

@@ -72,10 +72,10 @@ order.  YAML-QUOTE's escapes are valid JSON."
                 (words (words-from-env)) (cache (cache-dir)))
   "Build the site at ROOT from its MANIFEST: fetch every repository into
 build/src/, place pages, release notes and the API reference under
-build/content/, run Hugo into public/, and check the result.  Returns
-the problems as strings, NIL when the site is good.  The trap: without
-WORDS the word check is skipped with a warning; STRICT makes that a
-problem."
+build/content/, run Hugo into public/, highlight its code, and check
+the result.  Returns the problems as strings, NIL when the site is
+good.  The trap: without WORDS the word check is skipped with a
+warning; STRICT makes that a problem."
   (let* ((root (uiop:ensure-directory-pathname
                 (uiop:ensure-absolute-pathname root (uiop:getcwd))))
          (site (read-manifest (merge-pathnames manifest root)))
@@ -117,6 +117,7 @@ problem."
     (write-build-json (merge-pathnames "build.json" data) shas)
     (clean-directory public)
     (run-hugo root public)
+    (highlight-site public)
     (let ((problems (check-site public site
                                 :words (and words (load-words words)))))
       ;; Hugo exits 0 with only a warning when it finds no layouts.

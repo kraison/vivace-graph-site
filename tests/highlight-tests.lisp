@@ -194,3 +194,23 @@
       (highlight-site dir)
       (is (string= *hl-notes-text*
                    (uiop:read-file-string notes :external-format :utf-8))))))
+
+;;; Found in review (theme plan, Task 4).
+
+(test character-literals-are-plain
+  ;; #\; is no comment, #\" no string and #\( no list.
+  (is (string= "(char= c #\\;) <span class=\"hl-c\">; done</span>"
+               (highlight-lisp "(char= c #\\;) ; done")))
+  (is (string= "(list #\\\" x)"
+               (highlight-lisp "(list #\\&quot; x)")))
+  (is (string= "(f #\\( defun)"
+               (highlight-lisp "(f #\\( defun)")))
+  (is (string= "(g #\\Space)"
+               (highlight-lisp "(g #\\Space)"))))
+
+(test out-of-range-entity-is-a-replacement-character
+  ;; As a browser shows it.
+  (let ((fffd (string (code-char #xFFFD))))
+    (is (string= fffd (highlight-lisp "&#9999999;")))
+    (is (string= fffd (highlight-lisp "&#x110000;")))
+    (is (string= fffd (highlight-lisp "&#xD800;")))))

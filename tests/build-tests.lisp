@@ -216,3 +216,23 @@ PAGES is passed to WRITE-BUILD-ROOT."
       (is (search ">Try it</a>" nav))
       (is-false (search ">Concepts</a>" nav))
       (is-false (search ">Docs</a>" nav)))))
+
+;;; Highlighting runs after Hugo (theme plan, Task 4).
+
+(defparameter *lisp-pages*
+  (list (cons "code/md.md"
+              (format nil "---~%title: \"M\"~%---~%~%```lisp~%~
+                           (defun f (x) :k)~%```~%"))
+        (cons "code/org.org"
+              (format nil "#+TITLE: O~%~%#+begin_src lisp~%~
+                           (defun g (y) :k)~%#+end_src~%")))
+  "A Markdown page and an Org page, each with one Lisp block.")
+
+(test build-highlights-lisp
+  (with-build-fixture (root alpha beta cache :pages *lisp-pages*)
+    (is (null (vgsite:build :root root :cache cache :words nil)))
+    (let ((md (public-text root "code/md/index.html"))
+          (org (public-text root "code/org/index.html")))
+      (is (search "(<span class=\"hl-d\">defun</span> f" md))
+      (is (search "(<span class=\"hl-d\">defun</span> g" org))
+      (is-false (search "style=" org)))))

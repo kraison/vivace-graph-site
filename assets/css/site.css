@@ -77,6 +77,19 @@ article h3 { font-weight: 400; font-style: italic; font-size: 20px;
 article pre { background: var(--code); padding: 14px 16px; overflow-x: auto;
   line-height: 1.5; }
 
+/* Code: highlight-site's spans (src/highlight.lisp) and site.js's Copy */
+.hl-c { color: var(--muted); font-style: italic; }
+.hl-s { color: var(--absent); }
+.hl-k, .hl-n { color: var(--derived); }
+.hl-v { color: var(--now); }
+.hl-d { font-weight: 700; }
+.codeblock { position: relative; }
+.codeblock > pre { padding-right: 64px; }
+.copy { position: absolute; top: 6px; right: 8px; font: inherit;
+  font-size: 14px; background: none; border: 0; padding: 2px 4px;
+  color: var(--muted); cursor: pointer; text-decoration: underline;
+  text-underline-offset: 3px; }
+
 @media (max-width: 900px) {
   header.top { flex-wrap: wrap; gap: 12px 22px; padding: 14px 20px 10px; }
   nav.main { order: 3; flex-basis: 100%; overflow-x: auto; }

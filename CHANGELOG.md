@@ -19,6 +19,8 @@ Notable changes to the site and its build. Format follows
   strings, keywords, logic variables, numbers, defining heads), and
   rewrites Org code blocks without Hugo's inline colours, so the theme
   colours all code in light and dark. A second run changes nothing.
+  Character literals such as `#\;` stay plain. Every code block on a
+  page gets a Copy button, except the home page's illustrations.
 - **Fetching sources** (#1): `fetch-source` mirrors each repository
   under `cache-dir`, resolves its ref to a commit SHA, and extracts the
   tree cleanly into the destination directory.

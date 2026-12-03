@@ -333,7 +333,9 @@ up to its closing tag of the same name; \"\" when there is none."
 (test manual-credits-its-author
   (with-build-fixture (root alpha beta cache :manual t)
     (vgsite:build :root root :cache cache :words nil)
-    (is (search "Ada Writer" (html-section (chapter-2 root) "source")))))
+    ;; Others wrote later chapters (the manual's preface), so "originally".
+    (is (search "originally written by Ada Writer"
+                (html-section (chapter-2 root) "source")))))
 
 ;;; Search (theme plan, Task 5).
 
@@ -354,8 +356,10 @@ up to its closing tag of the same name; \"\" when there is none."
   (with-build-fixture (root alpha beta cache :manual t)
     (vgsite:build :root root :cache cache :words nil)
     (let* ((index (public-text root "index.json"))
-           (urls (sort (cl-ppcre:all-matches-as-strings
-                        "(?<=\"url\":\")[^\"]*" index)
+           ;; Pages only: a heading's entry has a #fragment.
+           (urls (sort (remove-if (lambda (url) (find #\# url))
+                                  (cl-ppcre:all-matches-as-strings
+                                   "(?<=\"url\":\")[^\"]*" index))
                        #'string<)))
       (is (< 10 (length urls)))
       (is (equal (built-page-urls root) urls))
@@ -386,3 +390,15 @@ up to its closing tag of the same name; \"\" when there is none."
     (is (search "/vivace-graph/news/releases/alpha/"
                 (html-section (public-text root "news/index.html")
                               "news")))))
+
+(test search-index-lists-headings
+  ;; A page's text is cut to 400 words, so each heading with an id has
+  ;; an entry of its own (final review).
+  (with-build-fixture (root alpha beta cache :manual t)
+    (vgsite:build :root root :cache cache :words nil)
+    (let ((index (public-text root "index.json")))
+      (is (search (concatenate
+                   'string "\"title\":\"First steps\","
+                   "\"url\":\"/vivace-graph/docs/manual/chapter-1-hello/"
+                   "#first-steps\"")
+                  index)))))

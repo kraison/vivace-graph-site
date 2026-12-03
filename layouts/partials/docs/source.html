@@ -7,7 +7,7 @@
 <p class="source">Built from <a href="https://github.com/kraison/{{ $repo }}/blob/{{ $sha }}/{{ $path }}">{{ $path }}</a>
   in {{ $repo }} at {{ substr $sha 0 7 }}.
     {{- with $.CurrentSection }}
-      {{- with .Params.author }} {{ $.CurrentSection.Title }} was written by {{ . }}.{{ end }}
+      {{- with .Params.author }} {{ $.CurrentSection.Title }} was originally written by {{ . }}.{{ end }}
     {{- end }}</p>
   {{- end }}
 {{- end }}

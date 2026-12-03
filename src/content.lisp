@@ -481,9 +481,14 @@ the heading or #+TITLE: string, or NIL when TEXT contains no heading."
                        "(?m)^[ ]{0,3}(?:`{3,}|~{3,})[^\\n]*\\n(?s:.*?)"
                        "(?:^[ ]{0,3}(?:`{3,}|~{3,})[ \\t]*$|\\z)")
                       text "")))
-       (cl-ppcre:register-groups-bind (heading)
-           ("(?m)^#{1,6}[ \\t]+(.+?)(?:[ \\t]+#+)?[ \\t]*$" stripped)
-         heading)))
+       ;; An ATX heading, or a setext H1 (a line underlined with =).
+       (cl-ppcre:register-groups-bind (atx setext)
+           ((concatenate 'string
+                         "(?m)^(?:#{1,6}[ \\t]+(.+?)(?:[ \\t]+#+)?"
+                         "|(\\S[^\\n]*?)[ \\t]*\\n[ \\t]*=+)[ \\t]*$")
+            stripped)
+         ;; A title is printed as plain text: `code` loses its ticks.
+         (cl-ppcre:regex-replace-all "`+([^`]*)`+" (or atx setext) "\\1"))))
     (:org
      (or (cl-ppcre:register-groups-bind (title)
              ("(?mi)^[ \\t]*#\\+title:[ \\t]*(.+?)[ \\t]*$" text)
@@ -559,9 +564,14 @@ comes back unchanged."
   (cl-ppcre:regex-replace "^[A-Za-z][A-Za-z0-9+.-]*://[^/]*" url ""))
 
 (defun strip-leading-h1 (text)
-  "Return Markdown TEXT without its first line when that line, after
-any blank lines, is a `# ` heading: the page's title carries it."
-  (cl-ppcre:regex-replace "\\A(?:[ \\t]*\\n)*# [^\\n]*\\n?" text ""))
+  "Return Markdown TEXT without its first heading when, after any blank
+lines, it opens TEXT and is an H1: a `# ` line or a line underlined
+with =.  The page's title carries it."
+  (cl-ppcre:regex-replace
+   (concatenate 'string
+                "\\A(?:[ \\t]*\\n)*"
+                "(?:# [^\\n]*|\\S[^\\n]*\\n[ \\t]*=+[ \\t]*)(?:\\n|\\z)")
+   text ""))
 
 (defun section-path (section &rest parts)
   "Join SECTION, its slashes trimmed, and PARTS with /, skipping empty

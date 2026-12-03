@@ -68,6 +68,32 @@ SEGMENTP uses path separators; callers must supply only a URL path."
   "Return SITE's base URL path; the manifest requires a trailing slash."
   (url-path-part (site-base-url site)))
 
+(defun url-host (url)
+  "The lower-case host of absolute or scheme-relative URL, else NIL."
+  (cl-ppcre:register-groups-bind (host)
+      ("^(?:[a-zA-Z][a-zA-Z0-9+.-]*:)?//([^/?#:]+)" url)
+    (string-downcase host)))
+
+(defun third-party-resources (html site)
+  "URLs HTML loads from a host other than SITE's: the src and srcset of
+any tag, and the href of a stylesheet, icon or preload <link>."
+  (let ((own (url-host (site-base-url site)))
+        (urls '()))
+    (dolist (attribute (html-attributes html '("src" "srcset")))
+      (dolist (candidate (cl-ppcre:split "," (second attribute)))
+        (let ((url (first (cl-ppcre:split "\\s+"
+                                          (string-trim " " candidate)))))
+          (when url (push url urls)))))
+    (cl-ppcre:do-matches-as-strings
+        (tag "(?i)<link\\s[^>]*\\brel=\"[^\"]*(?:stylesheet|icon|preload)[^>]*>"
+         html)
+      (dolist (attribute (html-attributes tag '("href")))
+        (push (second attribute) urls)))
+    (remove-if-not (lambda (url)
+                     (let ((host (url-host url)))
+                       (and host (string/= host own))))
+                   (nreverse urls))))
+
 (defun internal-url-path (url site)
   "Return an internal URL path and true, or NIL and NIL for external URLs.
 A leading base path is removed before resolving against PUBLIC-DIR."
@@ -160,6 +186,9 @@ WORDS must be loaded (word kind) entries, not word-list pathnames."
            (let* ((html (uiop:read-file-string page))
                   (links (html-attributes html '("href" "src"))))
              (check-words page html (mapcar #'second links))
+             ;; A page loads nothing from another origin (theme plan).
+             (dolist (url (third-party-resources html site))
+               (problem page "third-party resource: ~A" url))
              (dolist (link links)
                (destructuring-bind (name url) link
                  (when (string= name "href")

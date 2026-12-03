@@ -98,3 +98,12 @@
   (let ((problems (checked-fixture "word-index" '(("secretproj" :word)))))
     (is (= 1 (length problems)))
     (is (search "index.json:" (first problems)))))
+
+(test third-party-resource-found
+  ;; A page must not load anything from another origin (theme plan,
+  ;; global constraints); a link to one is fine.
+  (let ((problems (checked-fixture "third-party")))
+    (is (= 2 (length problems)))
+    (is (every (lambda (p) (search "third-party resource" p)) problems))
+    (is (some (lambda (p) (search "img.shields.io" p)) problems))
+    (is (some (lambda (p) (search "cdn.example.net" p)) problems))))

@@ -7,6 +7,9 @@ Notable changes to the site and its build. Format follows
 
 ### Added
 
+- **The third-party check** (#2): `check-site` reports anything a page
+  would load from another site (an image, a script, a stylesheet), so
+  no page makes a reader's browser call out.
 - **Previewing the finished site** (#2): `scripts/serve.sh` serves
   `public/` at `/vivace-graph/`, with the wordmark's font at its live
   path from the git-ignored `dev/`.
@@ -15,8 +18,9 @@ Notable changes to the site and its build. Format follows
   has a field that filters its entries by name in place of an "On this
   page" box. News lists every release note and article.
 - **Search** (#2): the home page also writes `index.json`, each page's
-  title, section and first 400 words, and the header's search field
-  fetches it on first use. Pages whose title has every word come first,
+  title, section and first 400 words plus an entry for each of its
+  headings, so a manual section or an API symbol deep in a long page is
+  found; the header's search field fetches it on first use. Pages whose title has every word come first,
   then pages whose text has them; the arrow keys, Enter and Escape work
   the list. The word check now reads `index.json` as well.
 - **Docs pages** (#2): every page but the home page has a sidebar of
@@ -81,3 +85,8 @@ Notable changes to the site and its build. Format follows
 - **Chapter titles** (#2): Org's `~code~` and `=verbatim=` markers no
   longer show in a chapter's title, sidebar entry or search result,
   since Hugo prints `#+TITLE` as plain text. URLs are unchanged.
+- **Markdown titles** (#2): a title loses its inline-code backticks, and
+  a README whose first heading is underlined with `=` no longer shows it
+  twice.
+- **Long words on phones** (#2): inline code and long URLs wrap, so no
+  page scrolls sideways at 375 px.

@@ -63,7 +63,11 @@ nav.main a[aria-current] { color: var(--ink); text-decoration: underline;
 .results a { display: block; padding: 6px 12px; color: var(--ink);
   text-decoration: none; font-size: 16px; line-height: 1.35; }
 .results .where { display: block; font-size: 14px; color: var(--muted); }
-.results [aria-selected="true"] a, .results a:hover { background: var(--code); }
+.results a:hover { background: var(--code); }
+/* The arrow keys' choice is the keyboard focus: a bar and an underline. */
+.results [aria-selected="true"] a { background: var(--code);
+  box-shadow: inset 3px 0 0 var(--now); text-decoration: underline;
+  text-decoration-color: var(--now); }
 .results .none { padding: 6px 12px; color: var(--muted); font-size: 15px; }
 .theme { font: inherit; font-size: 15px; background: none; border: 0;
   padding: 0; color: var(--muted); cursor: pointer;
@@ -188,8 +192,9 @@ article h4, article.org h5 { font-weight: 400; font-size: 18px;
 article pre { background: var(--code); padding: 14px 16px; overflow-x: auto;
   line-height: 1.5; margin: 16px 0; }
 article pre code { font-size: inherit; background: none; padding: 0; }
+article { overflow-wrap: break-word; }
 article :not(pre) > code { background: var(--code); padding: 1px 4px;
-  border-radius: 2px; }
+  border-radius: 2px; overflow-wrap: anywhere; }
 article table { border-collapse: collapse; display: block; overflow-x: auto;
   font-size: 16px; margin: 16px 0; }
 article th, article td { border-bottom: 1px solid var(--staff);
@@ -237,7 +242,7 @@ article .none { color: var(--muted); font-style: italic; }
 @media (max-width: 900px) {
   header.top { flex-wrap: wrap; gap: 12px 22px; padding: 14px 20px 10px; }
   nav.main { order: 3; flex-basis: 100%; overflow-x: auto; }
-  .search { width: 150px; }
+  .search { width: 150px; font-size: 16px; }  /* 16px: no iOS zoom */
   footer.foot { padding: 18px 20px 28px; }
   .docs { display: flex; flex-direction: column; gap: 32px;
     padding: 28px 20px; }

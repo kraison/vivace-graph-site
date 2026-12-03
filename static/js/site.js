@@ -153,8 +153,8 @@
         none.className = "none";
         none.setAttribute("role", "option");
         none.setAttribute("aria-disabled", "true");
-        none.textContent = "No page has \u201c" + query +
-          "\u201d. Try fewer or shorter words.";
+        none.textContent = "No title, heading or page opening has \u201c" +
+          query + "\u201d. Try fewer or shorter words.";
         list.appendChild(none);
       }
       shown.forEach(function (page, i) {
@@ -202,6 +202,11 @@
     });
     document.addEventListener("click", function (event) {
       if (!box.contains(event.target)) close();
+    });
+    // Tab away closes the list.  A click on a result may blur the field
+    // with no new focus (Safari), so only a known target outside counts.
+    box.addEventListener("focusout", function (event) {
+      if (event.relatedTarget && !box.contains(event.relatedTarget)) close();
     });
     box.hidden = false;
   }

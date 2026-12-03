@@ -297,3 +297,17 @@ pathname.  REL-PATH must be a relative Unix path string."
                (rewrite-links "[x](a%2520b.md)" :markdown
                               (make-resolver nil "lib" "sha"
                                              "docs/index.md" published))))))
+
+;;; Titles found in final review (theme plan).
+
+(test setext-h1-is-the-title-and-is-stripped
+  (let ((text (format nil "VivaceGraph~%===========~%~%Text.~%")))
+    (is (string= "VivaceGraph"
+                 (vgsite::extract-first-heading text :markdown)))
+    (is (string= (format nil "~%Text.~%") (vgsite::strip-leading-h1 text)))))
+
+(test markdown-title-drops-backticks
+  ;; Hugo prints a title as plain text, so `code` would show its ticks.
+  (is (string= "Agent memory (cl-llm/memory)"
+               (vgsite::extract-first-heading
+                (format nil "# Agent memory (`cl-llm/memory`)~%") :markdown))))

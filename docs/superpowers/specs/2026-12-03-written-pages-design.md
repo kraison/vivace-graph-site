@@ -153,6 +153,15 @@ the nav and the ways in once their pages exist.
 One running example: a small irrigation network of fields, pumps,
 pipes and sensors. Its pump in a flooded field is the home page's.
 
+**Layout (Kevin, 2026-12-03, after the builder check).** The pages use
+the docs layout: the sidebar lists the four pages, and previous/next
+walks through the parts. Two pieces of mockup E's Try it view are added
+to the stylesheet:
+- its large numbered steps, for each page's steps;
+- its conversation style, for part 3's pasted conversation.
+
+E's single-column Try it view is not built.
+
 ```
 content/try/
   _index.md      Try it: what you need, and the install      ~5 min

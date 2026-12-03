@@ -134,6 +134,17 @@ vivace-graph bear out these instead:
 
 The plan cites the lines for each.
 
+**The loop's rule is shorthand** (Claude's call, after the builder
+check). The engine stores a forward rule as `claim/7` text with its
+family, namespaces and keys, not as `(<- (at-risk ?pump) ...)`. The home
+page keeps the readable form, which is what the rule means. Part 2 of
+Try it shows the stored text and says the home page writes it short.
+Step 5 says only what the engine records:
+- the rule's name and version (the `rule` record keeps no proposer);
+- the facts the conclusion rests on, with their sources and times.
+
+"Proposed by a model, accepted 9 February" goes.
+
 Nothing else changes on the home page: Try it and Concepts appear in
 the nav and the ways in once their pages exist.
 
@@ -235,8 +246,19 @@ graphs and the memory's store. Starting again is deleting it.
   - on demand (`workflow_dispatch`), for a pin about to move;
   - weekly, so drift in Quicklisp or Debian shows before a reader
     finds it.
-- **One file holds the pins:** the repositories and commits the guide
-  clones. The page's install region and the check read the same file.
+- **The manifest is the one source of the pins** (Claude's call, after
+  the builder check):
+  - The guide clones the commits the site's build resolved from
+    `site.sexp`, which the build already records in
+    `build/data/build.json`. The install page renders its clone
+    commands from that data, and the check runs at those commits. The
+    published docs and the guide therefore come from the same commits.
+  - The check takes the pins as an argument: a `build.json`, or, by
+    default, the manifest's refs resolved the way the build resolves
+    them.
+  - The refs stay branches until the engine release, then tags
+    (website design). The check runs before the manifest moves.
+  - Going live (#4) runs it against the build being published.
 
 ### Concepts
 

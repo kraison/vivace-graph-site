@@ -7,6 +7,12 @@ Notable changes to the site and its build. Format follows
 
 ### Added
 
+- **Try it, part 3: agent memory** (#3): cl-llm's memory server added
+  to Claude Code, and a conversation in which the agent revises a
+  belief without losing it, records that it looked and found nothing,
+  and queries its memory in Prolog. `guide/3-agent-check.lisp` starts
+  the server with the page's own settings and makes the conversation's
+  tool calls.
 - **Try it, part 2: rules that act** (#3): the home page's loop at an
   SBCL prompt. A rule's text is checked and stored, forward rules are
   turned on, a fact arrives and the conclusion appears unasked, and

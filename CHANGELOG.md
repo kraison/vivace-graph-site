@@ -28,3 +28,6 @@ Notable changes to the site and its build. Format follows
   `make-resolver` and `rewrite-links` expand page and asset globs, add
   Markdown and Org front matter, and rewrite relative links to site or
   GitHub URLs while keeping `#` fragments.
+- **Release notes** (#1): `release-notes` turns a repository's
+  changelog into a page, without its title and with its relative links
+  resolved.

@@ -29,4 +29,6 @@
    #:page-url
    #:rewrite-links
    #:make-resolver
-   #:place-pages))
+   #:place-pages
+   ;; changelog
+   #:release-notes))

@@ -1,0 +1,88 @@
+;;;; Checking the generated site (plan Task 7).
+
+(in-package #:vgsite-tests)
+
+(def-suite checks-tests :in vgsite-tests)
+(in-suite checks-tests)
+
+(defun checked-fixture (name &optional words)
+  "Check fixture NAME and return its problems; WORDS are already loaded."
+  (with-temp-file (manifest
+                   "(:base-url \"https://example.org/site/\"
+                     :public-repos (\"lib\"))")
+    (check-site
+     (asdf:system-relative-pathname
+      :vgsite (format nil "tests/fixtures/public-~A/" name))
+     (read-manifest manifest) :words words)))
+
+(test clean-site-has-no-problems
+  (is (null (checked-fixture "clean"))))
+
+(test word-in-text-found
+  (let ((problems (checked-fixture "word-text"
+                                   '(("secretproj" :word)))))
+    (is (= 1 (length problems)))
+    (is (search "index.html:" (first problems)))
+    (is (search "secretproj" (first problems)))))
+
+(test word-in-url-found
+  (is (= 1 (length (checked-fixture "word-url"
+                                    '(("secretproj" :word)))))))
+
+(test word-case-insensitive
+  (is (= 1 (length (checked-fixture "word-case"
+                                    '(("secretproj" :word)))))))
+
+(test word-inside-longer-word-ignored
+  (is (null (checked-fixture "word-longer"
+                             '(("secretproj" :word))))))
+
+(test segment-only-in-paths
+  (is (null (checked-fixture "segment-clean"
+                             '(("hostalpha" :segment)))))
+  (is (= 1 (length (checked-fixture "segment-path"
+                                    '(("hostalpha" :segment)))))))
+
+(test private-repo-link-found
+  (let ((problems (checked-fixture "private-repo")))
+    (is (= 1 (length problems)))
+    (is (search "secretproj" (first problems)))))
+
+(test root-base-keeps-external-links-external
+  (with-temp-file (manifest
+                   "(:base-url \"https://example.org/\"
+                     :public-repos (\"lib\"))")
+    (is (null
+         (check-site
+          (asdf:system-relative-pathname
+           :vgsite "tests/fixtures/public-word-url/")
+          (read-manifest manifest))))))
+
+(test broken-link-found
+  (let ((problems (checked-fixture "broken-link")))
+    (is (= 1 (length problems)))
+    (is (search "absent/" (first problems)))))
+
+(test missing-anchor-found
+  (let ((problems (checked-fixture "missing-anchor")))
+    (is (= 1 (length problems)))
+    (is (search "missing" (first problems)))))
+
+(test load-words-reads-tsv-and-txt
+  (with-temp-file (txt (format nil "# Comment~%~%secretproj~%"))
+    (with-temp-file (tsv (format nil
+                                "# Comment~%~%hostalpha~Cunused~Csegment~%~
+                                 secretother~Cunused~Cword~%"
+                                #\Tab #\Tab #\Tab #\Tab)
+                        :type "tsv")
+      (is (equal '(("secretproj" :word) ("hostalpha" :segment)
+                   ("secretother" :word))
+                 (load-words (list txt tsv)))))))
+
+(test load-words-skips-a-tsv-header
+  ;; Infra's host-aliases.tsv opens with "host alias match what".
+  (with-temp-file (tsv (format nil "host~Calias~Cmatch~Cwhat~%~
+                                    hostalpha~C-~Cword~Ca host~%"
+                               #\Tab #\Tab #\Tab #\Tab #\Tab #\Tab)
+                       :type "tsv")
+    (is (equal '(("hostalpha" :word)) (load-words (list tsv))))))

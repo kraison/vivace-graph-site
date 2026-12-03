@@ -14,4 +14,6 @@
    #:find-repo
    ;; org-split
    #:add-heading-ids
-   #:split-org))
+   #:split-org
+   ;; checks
+   #:load-words #:check-site))

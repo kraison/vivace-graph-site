@@ -146,9 +146,15 @@ footer.foot a { color: var(--muted); }
 }
 
 /* Docs pages: sidebar, article, "On this page" (mockup E) */
-.docs { display: grid; grid-template-columns: 230px minmax(0, 66ch) 1fr;
+/* The article is wide enough for 80 columns of code; prose keeps a
+   readable measure inside it (below). */
+.docs { display: grid;
+  grid-template-columns: 220px minmax(0, 800px) minmax(160px, 1fr);
   grid-template-areas: "side main toc";
-  gap: 48px; max-width: 1240px; margin: 0 auto; padding: 40px; }
+  gap: 40px; max-width: 1400px; margin: 0 auto; padding: 40px; }
+article p, article li, article blockquote, article h1, article h2,
+article h3, article h4, article .part, article .source {
+  max-width: 70ch; }
 .docs > article { grid-area: main; }
 .docs > .side { grid-area: side; }
 .docs > .margin { grid-area: toc; }
@@ -275,13 +281,12 @@ figure.concept figcaption { color: var(--muted); font-size: 15px;
 .hl-v { color: var(--now); }
 .hl-d { font-weight: 700; }
 .codeblock { position: relative; }
-.codeblock > pre { padding-right: 64px; }
 .copy { position: absolute; top: 6px; right: 8px; font: inherit;
-  font-size: 14px; background: none; border: 0; padding: 2px 4px;
+  font-size: 14px; background: var(--code); border: 0; padding: 2px 4px;
   color: var(--muted); cursor: pointer; text-decoration: underline;
   text-underline-offset: 3px; }
 
-@media (max-width: 1100px) {
+@media (max-width: 1240px) {
   .docs { grid-template-columns: 220px minmax(0, 1fr); gap: 40px;
     grid-template-areas: "side main"; }
   .margin { display: none; }

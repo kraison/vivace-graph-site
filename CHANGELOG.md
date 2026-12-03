@@ -166,3 +166,8 @@ Notable changes to the site and its build. Format follows
   removing the server does not depend on the client's default.
 - **Try it, part 2** writes its rule as Lisp forms rather than strings,
   now that the engine takes them (kraison/vivace-graph#531).
+- **Wider code blocks.** The article column goes up to 800 px and code
+  no longer reserves room for the Copy button, so 80 columns of code
+  fit at 1280 px and wider. Prose keeps a 70-character measure, and
+  the "On this page" box hides below 1240 px. Blocks that scroll
+  sideways at 1440 px: 324 of 2,291 before, 60 after.

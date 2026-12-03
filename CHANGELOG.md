@@ -7,6 +7,9 @@ Notable changes to the site and its build. Format follows
 
 ### Added
 
+- **The guide's workflow** (#3): GitHub's hosted Ubuntu runner runs
+  `scripts/check-guide.sh` on a push or pull request that touches the
+  guide or the pins, on demand, and weekly.
 - **Try it, part 3: agent memory** (#3): cl-llm's memory server added
   to Claude Code, and a conversation in which the agent revises a
   belief without losing it, records that it looked and found nothing,

@@ -17,6 +17,7 @@ docs into Hugo content, and checks the site Hugo builds."
                (:file "apiref")
                (:file "content")
                (:file "changelog")
+               (:file "highlight")
                (:file "build"))
   :in-order-to ((test-op (test-op "vgsite/tests"))))
 
@@ -34,6 +35,7 @@ docs into Hugo content, and checks the site Hugo builds."
                (:file "apiref-tests")
                (:file "content-tests")
                (:file "changelog-tests")
+               (:file "highlight-tests")
                (:file "build-tests"))
   :perform (test-op (op c)
              (unless (symbol-call :fiveam :run!

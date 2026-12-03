@@ -14,6 +14,11 @@ Notable changes to the site and its build. Format follows
   until the reader picks one, which is remembered. Neuropol loads from
   the copy WordPress serves on the same origin and is never committed;
   previews use a git-ignored copy in `dev/fonts/`.
+- **Code highlighting** (#2): after Hugo, `highlight-site` wraps the
+  tokens of every Lisp and Prolog block in `hl-*` spans (comments,
+  strings, keywords, logic variables, numbers, defining heads), and
+  rewrites Org code blocks without Hugo's inline colours, so the theme
+  colours all code in light and dark. A second run changes nothing.
 - **Fetching sources** (#1): `fetch-source` mirrors each repository
   under `cache-dir`, resolves its ref to a commit SHA, and extracts the
   tree cleanly into the destination directory.

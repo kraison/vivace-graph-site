@@ -32,5 +32,8 @@
    #:place-pages
    ;; changelog
    #:release-notes
+   ;; highlight
+   #:highlight-lisp
+   #:highlight-site
    ;; build
    #:build #:build-error))

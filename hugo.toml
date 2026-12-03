@@ -8,6 +8,38 @@ locale = "en"
 disableKinds = ["taxonomy", "term"]
 enableRobotsTXT = true
 
+[params]
+  # The wordmark's face: the copy WordPress serves on this origin.  It
+  # is never committed; previews override it (config/development/).
+  wordmarkFont = "/wp-content/uploads/fonts/NEUROPOL.ttf"
+  source = "https://github.com/kraison/vivace-graph-site"
+
+# An entry shows only once its page exists (layouts/partials/header.html).
+[[menus.main]]
+  name = "Try it"
+  pageRef = "/try"
+  weight = 10
+[[menus.main]]
+  name = "Concepts"
+  pageRef = "/concepts"
+  weight = 20
+[[menus.main]]
+  name = "Docs"
+  pageRef = "/docs"
+  weight = 30
+[[menus.main]]
+  name = "Libraries"
+  pageRef = "/libraries"
+  weight = 40
+[[menus.main]]
+  name = "API"
+  pageRef = "/api"
+  weight = 50
+[[menus.main]]
+  name = "News"
+  pageRef = "/news"
+  weight = 60
+
 # Hugo 0.171 refuses Org content unless the policy allows it.
 [security]
   allowContent = ["text/markdown", "text/html", "text/org"]
@@ -27,3 +59,9 @@ enableRobotsTXT = true
 [[module.mounts]]
   source = "build/static"
   target = "static"
+[[module.mounts]]
+  source = "data"
+  target = "data"
+[[module.mounts]]
+  source = "build/data"
+  target = "data"

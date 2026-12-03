@@ -1,0 +1,28 @@
+# Previews only (hugo server): the wordmark from a local copy of the
+# font in the git-ignored dev/fonts/.  The mounts are the root file's
+# plus that one, since a list here replaces the root list.
+
+[params]
+  wordmarkFont = "dev-fonts/NEUROPOL.ttf"
+
+[[module.mounts]]
+  source = "content"
+  target = "content"
+[[module.mounts]]
+  source = "build/content"
+  target = "content"
+[[module.mounts]]
+  source = "static"
+  target = "static"
+[[module.mounts]]
+  source = "build/static"
+  target = "static"
+[[module.mounts]]
+  source = "data"
+  target = "data"
+[[module.mounts]]
+  source = "build/data"
+  target = "data"
+[[module.mounts]]
+  source = "dev/fonts"
+  target = "static/dev-fonts"

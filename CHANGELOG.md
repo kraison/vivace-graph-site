@@ -7,6 +7,13 @@ Notable changes to the site and its build. Format follows
 
 ### Added
 
+- **The theme's frame** (#2): every page has mockup E's header (the
+  Neuropol wordmark, the nav, the theme switch) and a footer naming the
+  commit each repository was built from. A nav entry appears only once
+  its page exists. The theme follows the system's light or dark setting
+  until the reader picks one, which is remembered. Neuropol loads from
+  the copy WordPress serves on the same origin and is never committed;
+  previews use a git-ignored copy in `dev/fonts/`.
 - **Fetching sources** (#1): `fetch-source` mirrors each repository
   under `cache-dir`, resolves its ref to a commit SHA, and extracts the
   tree cleanly into the destination directory.

@@ -1,0 +1,19 @@
+<header class="top">
+  <a class="mark" href="{{ "" | relURL }}">VivaceGraph</a>
+  <nav class="main" aria-label="Site">
+    {{- $current := . }}
+    {{- range site.Menus.main }}
+      {{- $name := .Name }}
+      {{- /* No page yet (Try it, Concepts): no link, so none is broken. */}}
+      {{- with .Page }}
+    <a href="{{ .RelPermalink }}"
+       {{- if eq $current.RelPermalink .RelPermalink }} aria-current="page"
+       {{- else if $current.IsDescendant . }} aria-current="true"{{ end }}>{{ $name }}</a>
+      {{- end }}
+    {{- end }}
+  </nav>
+  <input class="search" type="search" placeholder="Search the docs"
+         aria-label="Search the docs" data-search hidden>
+  <button class="theme" type="button" data-theme-switch hidden>Dark</button>
+  <span class="from">from <a href="https://www.chatsubolabs.com/">Chatsubo Labs</a></span>
+</header>

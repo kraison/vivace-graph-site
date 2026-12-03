@@ -20,30 +20,40 @@ in one commit on main.  Returns its file:// URL."
   (git-in dir "commit" "-m" "Fixture")
   (concatenate 'string "file://" (uiop:native-namestring dir)))
 
-(defun write-build-root (root alpha-url beta-url &key broken)
-  "Lay out a site at ROOT: this checkout's hugo.toml and layouts, a home
-page, and a manifest naming ALPHA-URL and BETA-URL.  With BROKEN, the
-home page links to a page that does not exist."
+(defun copy-site-dir (name root)
+  "Copy this checkout's directory NAME into ROOT, if it exists."
+  (let ((dir (asdf:system-relative-pathname
+              :vgsite (concatenate 'string name "/"))))
+    (when (uiop:directory-exists-p dir)
+      ;; No trailing slash on the source: BSD cp -R would copy the
+      ;; directory's contents, not the directory.
+      (uiop:run-program
+       (list "cp" "-R"
+             (string-right-trim "/" (uiop:native-namestring dir))
+             (uiop:native-namestring root))))))
+
+(defun write-build-root (root alpha-url beta-url &key broken pages)
+  "Lay out a site at ROOT: this checkout's hugo.toml and theme, a home
+page, PAGES (an alist of content path and text), and a manifest naming
+ALPHA-URL and BETA-URL.  With BROKEN, the home page links to a page that
+does not exist."
   (ensure-directories-exist root)
   (uiop:copy-file (asdf:system-relative-pathname :vgsite "hugo.toml")
                   (merge-pathnames "hugo.toml" root))
-  ;; No trailing slash on the source: BSD cp -R would copy the contents
-  ;; of layouts/, not the directory.
-  (uiop:run-program
-   (list "cp" "-R"
-         (string-right-trim
-          "/" (uiop:native-namestring
-               (asdf:system-relative-pathname :vgsite "layouts/")))
-         (uiop:native-namestring root)))
+  (dolist (name '("layouts" "assets" "static" "data"))
+    (copy-site-dir name root))
   (write-repo-file root "content/_index.md"
                    (format nil "---~%title: \"Home\"~%---~%~%~A~%"
                            (if broken
                                "See [nothing](/vivace-graph/nowhere/)."
                                "Welcome.")))
+  (loop for (path . text) in pages
+        do (write-repo-file root (concatenate 'string "content/" path)
+                            text))
   (write-repo-file
    root "site.sexp"
    (format nil "(:base-url \"https://www.chatsubolabs.com/vivace-graph/\"
- :public-repos (\"alpha\" \"beta\")
+ :public-repos (\"alpha\" \"beta\" \"vivace-graph-site\")
  :repos ((:name \"alpha\" :url ~S :ref \"main\"
           :pages ((\"README.md\" :section \"libraries/alpha\"
                                  :slug \"_index\" :title \"alpha\")
@@ -55,10 +65,11 @@ home page links to a page that does not exist."
                                  :slug \"_index\" :title \"beta\")))))"
            alpha-url beta-url)))
 
-(defmacro with-build-fixture ((root alpha beta cache &key broken)
+(defmacro with-build-fixture ((root alpha beta cache &key broken pages)
                               &body body)
   "Bind ROOT to a site root over two fixture repositories, whose
-directories are ALPHA and BETA, and CACHE to an empty fetch cache."
+directories are ALPHA and BETA, and CACHE to an empty fetch cache.
+PAGES is passed to WRITE-BUILD-ROOT."
   (let ((tmp (gensym "TMP")))
     `(with-temp-dir (,tmp)
        (let* ((,root (merge-pathnames "site/" ,tmp))
@@ -85,12 +96,16 @@ directories are ALPHA and BETA, and CACHE to an empty fetch cache."
           (init-build-repo
            ,beta
            `(("README.md" . ,(format nil "# beta~%~%Hello.~%"))))
-          :broken ,broken)
+          :broken ,broken :pages ,pages)
          ,@body))))
 
 (defun public-file (root path)
   "The pathname of PATH under ROOT's public/ directory."
   (merge-pathnames (concatenate 'string "public/" path) root))
+
+(defun public-text (root path)
+  "The text of PATH under ROOT's public/ directory."
+  (uiop:read-file-string (public-file root path) :external-format :utf-8))
 
 (defun tree-snapshot (dir)
   "A sorted list of (relative-path . contents) for every file under DIR."
@@ -147,3 +162,57 @@ directories are ALPHA and BETA, and CACHE to an empty fetch cache."
     (let ((problems (vgsite:build :root root :cache cache :words nil
                                   :strict t)))
       (is (some (lambda (p) (search "VGSITE_WORDS" p)) problems)))))
+
+;;; The theme's frame (theme plan, Task 1).
+
+(defun site-nav (html)
+  "The inside of HTML's <nav class=\"main\">, or \"\" when it has none."
+  (let ((groups (nth-value 1 (cl-ppcre:scan-to-strings
+                              "(?s)<nav class=\"main\"[^>]*>(.*?)</nav>"
+                              html))))
+    (if groups (aref groups 0) "")))
+
+(test home-has-the-frame
+  (with-build-fixture (root alpha beta cache)
+    (vgsite:build :root root :cache cache :words nil)
+    (let* ((home (public-text root "index.html"))
+           (nav (site-nav home)))
+      (is (search "<a class=\"mark\"" home))
+      (is (search ">VivaceGraph</a>" home))
+      (dolist (label '("Libraries" "API" "News"))
+        (is (search (format nil ">~A</a>" label) nav)))
+      (is (cl-ppcre:scan "<button[^>]* data-theme-switch" home))
+      (is (search (concatenate 'string "from <a href="
+                               "\"https://www.chatsubolabs.com/\">"
+                               "Chatsubo Labs</a>")
+                  home)))))
+
+(test footer-names-the-shas
+  (with-build-fixture (root alpha beta cache)
+    (vgsite:build :root root :cache cache :words nil)
+    (let ((home (public-text root "index.html")))
+      (loop for (name dir) in (list (list "alpha" alpha) (list "beta" beta))
+            do (is (search (format nil "~A ~A" name
+                                   (subseq (git-in dir "rev-parse" "HEAD")
+                                           0 7))
+                           home))))))
+
+(test wordmark-font-is-same-origin
+  (with-build-fixture (root alpha beta cache)
+    (vgsite:build :root root :cache cache :words nil)
+    (is (search "url(\"/wp-content/uploads/fonts/NEUROPOL.ttf\")"
+                (public-text root "index.html")))
+    (is (null (directory (merge-pathnames "public/**/*.ttf" root))))))
+
+(defparameter *try-page*
+  (format nil "---~%title: \"Try it\"~%---~%")
+  "A Try it page's front matter, for the nav tests.")
+
+(test nav-links-only-pages-that-exist
+  (with-build-fixture (root alpha beta cache
+                       :pages `(("try/_index.md" . ,*try-page*)))
+    (vgsite:build :root root :cache cache :words nil)
+    (let ((nav (site-nav (public-text root "index.html"))))
+      (is (search ">Try it</a>" nav))
+      (is-false (search ">Concepts</a>" nav))
+      (is-false (search ">Docs</a>" nav)))))

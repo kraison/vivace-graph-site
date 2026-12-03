@@ -1,0 +1,8 @@
+<footer class="foot">
+  <p>Each project's licence is in its repository. The site's own source
+    is <a href="{{ site.Params.source }}">kraison/vivace-graph-site</a>.</p>
+  {{- with hugo.Data.build }}
+  <p>These pages were built from
+    {{- range $i, $repo := .repos }}{{ if $i }},{{ end }} {{ $repo.name }} {{ substr $repo.sha 0 7 }}{{ end }}.</p>
+  {{- end }}
+</footer>

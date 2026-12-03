@@ -32,15 +32,17 @@ in one commit on main.  Returns its file:// URL."
              (string-right-trim "/" (uiop:native-namestring dir))
              (uiop:native-namestring root))))))
 
-(defun write-build-root (root alpha-url beta-url &key broken pages manual)
+(defun write-build-root (root alpha-url beta-url
+                         &key broken pages manual files)
   "Lay out a site at ROOT: this checkout's hugo.toml and theme, a home
 page, PAGES (an alist of content path and text), and a manifest naming
 ALPHA-URL and BETA-URL.  With BROKEN, the home page links to a page that
-does not exist; with MANUAL, alpha's manual is split into docs/manual/."
+does not exist; with MANUAL, alpha's manual is split into docs/manual/.
+FILES is an alist of root-relative path and text, written last."
   (ensure-directories-exist root)
   (uiop:copy-file (asdf:system-relative-pathname :vgsite "hugo.toml")
                   (merge-pathnames "hugo.toml" root))
-  (dolist (name '("layouts" "assets" "static" "data"))
+  (dolist (name '("layouts" "assets" "static" "data" "guide"))
     (copy-site-dir name root))
   (write-repo-file root "content/_index.md"
                    (format nil "---~%title: \"Home\"~%---~%~%~A~%"
@@ -50,6 +52,8 @@ does not exist; with MANUAL, alpha's manual is split into docs/manual/."
   (loop for (path . text) in pages
         do (write-repo-file root (concatenate 'string "content/" path)
                             text))
+  (loop for (path . text) in files
+        do (write-repo-file root path text))
   (write-repo-file
    root "site.sexp"
    (format nil "(:base-url \"https://www.chatsubolabs.com/vivace-graph/\"
@@ -79,11 +83,11 @@ does not exist; with MANUAL, alpha's manual is split into docs/manual/."
   "Alpha's manual: two parts, three chapters, by Ada Writer.")
 
 (defmacro with-build-fixture ((root alpha beta cache
-                               &key broken pages manual)
+                               &key broken pages manual files)
                               &body body)
   "Bind ROOT to a site root over two fixture repositories, whose
 directories are ALPHA and BETA, and CACHE to an empty fetch cache.
-BROKEN, PAGES and MANUAL are passed to WRITE-BUILD-ROOT."
+BROKEN, PAGES, MANUAL and FILES are passed to WRITE-BUILD-ROOT."
   (let ((tmp (gensym "TMP")))
     `(with-temp-dir (,tmp)
        (let* ((,root (merge-pathnames "site/" ,tmp))
@@ -111,7 +115,7 @@ BROKEN, PAGES and MANUAL are passed to WRITE-BUILD-ROOT."
           (init-build-repo
            ,beta
            `(("README.md" . ,(format nil "# beta~%~%Hello.~%"))))
-          :broken ,broken :pages ,pages :manual ,manual)
+          :broken ,broken :pages ,pages :manual ,manual :files ,files)
          ,@body))))
 
 (defun public-file (root path)

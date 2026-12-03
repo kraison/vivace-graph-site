@@ -7,6 +7,9 @@ Notable changes to the site and its build. Format follows
 
 ### Added
 
+- **Concepts, pages 1-4** (#3): the graph and its questions, rules
+  that run both ways, every conclusion explained, and an ontology kept
+  at commit, written without Lisp, each ending with where to read more.
 - **The home page's claims** (#3): step 2 of the loop says what the
   engine checks (compiles under the query guard, reads located-in and
   flooded, writes only its conclusions, runs within an inference

@@ -69,7 +69,7 @@ rests on, and who stated them."""
 
 [[does]]
 title = "Keeps its ontology"
-text = """Value, cardinality, domain, range and disjointness constraints are \
+text = """Value, cardinality, domain, range and uniqueness constraints are \
 checked at commit, not afterwards."""
 
 # A way in shows only once its page exists.

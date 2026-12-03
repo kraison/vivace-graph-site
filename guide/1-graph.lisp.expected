@@ -1,0 +1,19 @@
+;;; step: start
+"/tmp/vivace-try/graph/system/"
+;;; step: schema
+#<graph :farm #P"/tmp/vivace-try/graph/farm/">
+;;; step: data
+:stored
+;;; step: traverse
+("pump-6" "pump-7")
+;;; step: query
+("pump-6" "pump-7")
+;;; step: recursion
+("field-1" "field-2")
+;;; step: shortest-path
+(("field-1" "field-2" "field-3" "field-4") 260.0)
+;;; step: index
+"pump-7"
+;;; step: close
+#<graph :farm #P"/tmp/vivace-try/graph/farm/">
+nil

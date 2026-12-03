@@ -28,12 +28,13 @@ Returns (values output exit-status)."
         (declare (ignore error-output))
         (values output status)))))
 
-(test run-steps-prints-values
+(test run-steps-prints-the-last-values
+  ;; A step shows its last form's values, as a notebook cell does.
   (multiple-value-bind (out status)
       (run-guide-script
        (format nil ";;; step: one~%(+ 1 2)~%(values :a \"b\")~%"))
     (is (= 0 status))
-    (is (string= (format nil ";;; step: one~%3~%:a~%\"b\"~%") out))))
+    (is (string= (format nil ";;; step: one~%:a~%\"b\"~%") out))))
 
 (test run-steps-marks-each-step
   (multiple-value-bind (out status)
@@ -70,3 +71,11 @@ Returns (values output exit-status)."
     (is (= 1 status))
     (is (uiop:string-prefix-p ";;; error: " out))
     (is (search "boom" out))))
+
+(test run-steps-drops-addresses
+  ;; An object's address differs on every run; the page cannot show it.
+  (multiple-value-bind (out status)
+      (run-guide-script
+       (format nil "(defclass rs-thing () ())~%(make-instance 'rs-thing)~%"))
+    (is (= 0 status))
+    (is (search (format nil "#<rs-thing>~%") out))))

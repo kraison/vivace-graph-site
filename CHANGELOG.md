@@ -7,6 +7,11 @@ Notable changes to the site and its build. Format follows
 
 ### Added
 
+- **Try it, part 1: the graph** (#3): a small irrigation network
+  defined, stored in one transaction, walked, queried in Prolog, given
+  a tabled recursive rule, searched for a shortest path and looked up
+  by index. The step runner now shows each step's result, as a notebook
+  cell does, with no object addresses.
 - **The guide's install and its check** (#3): `content/try/` opens
   with the install (SBCL, Quicklisp, the five repositories at the
   build's commits, the first load). `scripts/check-guide.sh` runs the

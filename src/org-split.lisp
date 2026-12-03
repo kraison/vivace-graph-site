@@ -154,7 +154,11 @@ weights 1, 2 and so on."
         (chapters '())
         (part nil)
         (part-content '())
-        (chapter nil))
+        (chapter nil)
+        ;; A part or chapter heading leaves the page, so the property
+        ;; drawer right under it goes too: :AFTER-HEADING, then
+        ;; :IN-DRAWER until its :END:.
+        (skip nil))
     (labels
         ((finish-chapter ()
            (when chapter
@@ -173,11 +177,20 @@ weights 1, 2 and so on."
                (setf chapter nil)))))
       (dolist (line lines)
         (let ((level (heading-level line)))
+          (when (and (eq skip :after-heading)
+                     (not (property-drawer-start-p line)))
+            (setf skip nil))
           (cond
+            ((eq skip :after-heading)
+             (setf skip :in-drawer))
+            ((eq skip :in-drawer)
+             (when (property-drawer-end-p line)
+               (setf skip nil)))
             ((eql level 1)
              (finish-chapter)
              (setf part (heading-text line)
-                   part-content nil))
+                   part-content nil
+                   skip :after-heading))
             ((eql level 2)
              (finish-chapter)
              (setf chapter
@@ -185,7 +198,8 @@ weights 1, 2 and so on."
                          :part part
                          :prefix (nreverse part-content)
                          :lines nil))
-             (setf part-content nil))
+             (setf part-content nil
+                   skip :after-heading))
             (chapter
              (push (if (and level (> level 2))
                        (promote-heading line)

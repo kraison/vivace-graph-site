@@ -67,3 +67,16 @@ Preface line.~%~%~
          (body (fourth (first entries))))
     (is (eql 0 (search "** Sub" body)))
     (is (null (search "*** Sub" body)))))
+
+(test no-dangling-drawers
+  ;; A chapter's and a part's headings leave the page; their drawers,
+  ;; which add-heading-ids put there, must leave with them.
+  (let* ((text (format nil "* Part I~%Intro.~%** Chapter 1~%Body.~%~
+                            *** Sub~%Sub body.~%"))
+         (entries (split-org (add-heading-ids text)))
+         (body (fourth (first entries))))
+    (is (null (search ":CUSTOM_ID: part-i" body)))
+    (is (null (search ":CUSTOM_ID: chapter-1" body)))
+    (is (search (format nil "** Sub~%:PROPERTIES:~%:CUSTOM_ID: sub")
+                body))
+    (is (search "Intro." body))))

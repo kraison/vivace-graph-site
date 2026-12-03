@@ -18,36 +18,51 @@ client does not wait for that the first time it starts the server.
 
 ## Add it to your agent
 
-The settings turn on the guarded Prolog tool, name the agent as the
-source of what it records, and keep the memory under
-`/tmp/vivace-try/memory/`.
+Run this, and then `claude`, in a folder of your own, such as
+`/tmp/vivace-try/`: the server is added for that folder only. The
+settings turn on the guarded Prolog tool, name the agent as the source
+of what it records, and keep the memory under `/tmp/vivace-try/memory/`.
 
 {{< guide "3-agent.sh" "add" >}}
 
 Another MCP client runs the same command: `env`, the five settings,
-then the script's full path. Restart the client, and ask it to list
-its memory tools; it should name `conclude`, `recall`,
+then the script's full path. Start the client, and ask it to list the
+vivace-memory server's tools; it should name `conclude`, `recall`,
 `conclude-absence` and `query` among them.
 
 ## Talk to it
 
-Paste these in, one at a time.
+Paste these in, one at a time. They name the memory's tools, since an
+agent left to itself answers from the conversation and its own notes,
+and never touches the server.
 
 {{< chat >}}
-*You:* Remember that pump-7 has stood in field-3 since 10 January.
+*You:* Using the vivace-memory tools, record that pump-7 has stood in
+field-3 since 10 January.
 
-*You:* Pump-7 was moved to the depot on 15 March.
-
-*You:* Where was pump-7 on 1 February? And where is it now?
-
-*You:* Has anyone recorded when pump-7 was last inspected? Look, and if
-there is nothing, record that you looked and found none.
-
-*You:* Use a Prolog query over your memory to list everywhere pump-7
-has been.
+*You:* Using them again, record that pump-7 was moved to the depot on
+15 March.
 {{< /chat >}}
 
-## What it shows
+Now quit and start a new session, so the answers come from the memory
+and not from this conversation.
+
+{{< chat >}}
+*You:* Using the vivace-memory tools, where was pump-7 on 1 February?
+And where is it now?
+
+*You:* Has anyone recorded when pump-7 was last inspected? Look in the
+memory, and if there is nothing, record that you looked and found none.
+
+*You:* Use the memory's Prolog query tool to list everywhere pump-7 has
+been.
+{{< /chat >}}
+
+To have an agent use the memory without being told each time, give it
+the [graph-memory skill](https://github.com/kraison/cl-llm/tree/main/examples/skills/graph-memory)
+from cl-llm.
+
+## What it shows {.not-step}
 
 1. **A belief with its source and time.** The agent records pump-7 in
    field-3 with `conclude`, valid from 10 January, with itself as the
@@ -57,8 +72,7 @@ has been.
    marked as superseded by the second.
 3. **What it believed then.** `recall` with a date answers from the
    beliefs that held on that date: field-3 on 1 February, the depot
-   now. A vector store holds only the latest text, or both with nothing
-   to say which was true when.
+   now.
 4. **Looked, and found nothing.** `recall` finds no inspection, and
    `conclude-absence` records that as a fact of its own, with the
    standing *searched-empty*. An absence the agent recorded is
@@ -70,8 +84,8 @@ has been.
 The site's check runs the build, starts the server with the settings
 in the add line, and makes the tool calls this conversation needs; the
 agent's own words are yours to judge.
-To start over, delete `/tmp/vivace-try/memory/`. To remove the server,
-`claude mcp remove memory`.
+To start over, quit the client, then delete `/tmp/vivace-try/memory/`.
+To remove the server, `claude mcp remove vivace-memory`.
 
 The [agent memory guide](../../libraries/cl-llm/agent-memory/) covers
 the rest: several stores partitioned by trust, a writable working

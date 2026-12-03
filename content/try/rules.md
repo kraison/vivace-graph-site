@@ -44,9 +44,8 @@ says what the rule concludes and a body that says what it needs, each
 naming the claim family, the subject's kind and the relation.
 
 The text could come from a person or from a language model, so the
-engine does not take it on trust. It screens the text exactly as it
-screens any query sent to it, compiles it, and reports what the rule
-reads.
+engine does not take it on trust. It screens the text as it screens a
+query a model sends it, compiles it, and reports what the rule reads.
 
 {{< guide "2-rules.lisp" "check" >}}
 {{< guide-output "2-rules.lisp" "check" >}}

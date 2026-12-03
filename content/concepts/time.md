@@ -22,7 +22,9 @@ A claim found to be wrong, never true at all, is withdrawn instead. It
 stays readable as something once believed, with the moment it was
 withdrawn. Rules and the agent memory revise and withdraw this way.
 The engine also lets a program replace everything one source stated by
-deleting it and writing it afresh; that way keeps no history.
+deleting it and writing it afresh; that way keeps no record that the
+old claims were once believed, beyond the versions kept for reading
+the past.
 
 ## The kinds of absence
 

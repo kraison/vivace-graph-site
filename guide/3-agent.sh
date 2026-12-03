@@ -9,7 +9,7 @@ sbcl --dynamic-space-size 4096 --non-interactive \
      --eval '(ql:quickload (list :cl-llm/agent/mcp :cl-llm/agent/prolog))'
 
 # step: add
-claude mcp add --scope user memory -- env \
+claude mcp add vivace-memory -- env \
   CL_LLM_MEMORY_QUERY_TOOL=1 \
   CL_LLM_MEMORY_PRODUCER=claude-code/try \
   CL_LLM_MEMORY_STORE=/tmp/vivace-try/memory/store/ \

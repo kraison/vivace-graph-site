@@ -447,7 +447,7 @@ up to its closing tag of the same name; \"\" when there is none."
     (vgsite:build :root root :cache cache :words nil)
     (let ((output (html-section (public-text root "demo/index.html")
                                 "output")))
-      (is (search "SBCL prints" output))
+      (is (search "<p class=\"output-label\">Result</p>" output))
       (is (search "&#34;&lt;B&gt;&#34;" output))
       (is-false (search "(3)" output)))))
 

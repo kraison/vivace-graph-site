@@ -20,8 +20,9 @@ A rule over *claims*, the engine's sourced facts (see
 [what a fact carries](../claims/)), can also be stored, and then its
 conclusions are stored too, as claims of their own. A stored rule has a
 name and a version, and its text says what it concludes and what it
-needs. The engine screens that text as it screens any query, compiles
-it, and refuses to store a rule that does not compile.
+needs. The engine screens that text as it screens a query a model
+sends it, compiles it, and refuses to store a rule that does not
+compile.
 
 Run on demand, the stored rules bring their conclusions up to date: a
 conclusion still supported is kept, a new one is added, and one no

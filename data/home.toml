@@ -7,7 +7,7 @@ intro = [
   """VivaceGraph is a graph database, a Prolog engine and a production \
   system in one Common Lisp library. It reasons backward and forward \
   over facts that carry their sources, acts on what it derives, and \
-  keeps the reason for every conclusion.""",
+  keeps the reason for every fact it derives.""",
   """Give it to a language model as a memory, or as the symbolic half \
   that checks the model's logic and runs it.""",
 ]

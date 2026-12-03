@@ -51,9 +51,9 @@ proposes; the agent memory's tools do not yet include one for it.
 The engine keeps vectors as well as symbols: a vector index finds the
 vertices nearest to a vector by cosine similarity. When an operator
 configures an embedding model, the agent memory embeds each thing it
-knows about, with its current beliefs, and recall can find things by
-meaning as well as by name: it matches names first, then adds the
-closest by meaning, only above a similarity floor. A known thing with
+knows about, with its current beliefs, and its retrieval tool can
+find things by meaning as well as by name: it matches names first,
+then adds the closest by meaning, only above a similarity floor. A known thing with
 nothing recorded comes back as searched and empty, not as silence.
 
 ## Read more

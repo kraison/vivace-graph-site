@@ -13,10 +13,10 @@
   <line class="fg-rule" x1="120" y1="122" x2="620" y2="122"/>
   <rect x="120" y="40" width="40" height="24" fill="url(#rev-fade)"/>
   <rect class="fg-was" x="160" y="40" width="205" height="24" rx="3"/>
-  <text class="fg-in" x="172" y="57">field-3</text>
+  <text class="fg-key" x="162" y="32">field-3</text>
   <rect class="fg-now" x="367" y="40" width="253" height="24" rx="3"/>
-  <text class="fg-in" x="379" y="57">depot</text>
-  <text class="fg-side" x="122" y="32">sometime in early January</text>
+  <text class="fg-key" x="369" y="32">depot</text>
+  <text class="fg-side" x="122" y="82">early January</text>
   <text class="fg-side" x="367" y="82">replaced 15 March; the old claim is kept</text>
   <line class="fg-asof" x1="220" y1="40" x2="220" y2="178"/>
   <text class="fg-asof-t" x="226" y="172">on 1 February: field-3</text>

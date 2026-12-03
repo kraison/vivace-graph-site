@@ -63,9 +63,9 @@ Notable changes to the site and its build. Format follows
   them as `NAME URL SHA` lines, and `build.json` now records each
   repository's URL.
 - **The guide's step runner** (#3): `guide/run-steps.lisp` runs a
-  Try it script one form at a time, printing each step's name and each
-  form's values in a fixed form, so the check can compare them with
-  the page.
+  Try it script one form at a time, printing each step's name and the
+  values of its last form in a fixed form, addresses dropped, so the
+  check can compare them with the page.
 
 - **The third-party check** (#2): `check-site` reports anything a page
   would load from another site (an image, a script, a stylesheet), so

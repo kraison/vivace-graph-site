@@ -34,8 +34,8 @@ same constraint again.
 ## Before committing
 
 An application can ask what a set of changes would break, without
-making them: the same checks, run as a dry run, with every problem
-listed.
+making them: the same checks, run as a dry run, reporting the problems
+they find.
 
 ## Not yet
 

@@ -7,18 +7,25 @@ weight: 5
 About twenty minutes, on Linux or macOS: five here to install, then
 three short parts that each stand on their own.
 
-1. [The graph](graph/): a small irrigation network, asked questions in
-   Prolog.
-2. [Rules that act](rules/): a rule that fires when a fact arrives,
-   and says why.
-3. [Agent memory](agent/): the same engine as a language model's
-   memory, over MCP.
+- [The graph](graph/): a small irrigation network, asked questions in
+  Prolog.
+- [Rules that act](rules/): a rule that fires when a fact arrives, and
+  says why.
+- [Agent memory](agent/): the same engine as a language model's memory,
+  over MCP.
 
 You need a terminal, git, about 4 GB of free memory, and for part 3 an
 MCP client such as Claude Code. Every part writes under
-`/tmp/vivace-try/`; to start over, delete that folder. Every command
-on these pages is run, as written, on a fresh Debian machine whenever
-the site or the commits it pins change.
+`/tmp/vivace-try/`; to start over, delete that folder. The install and
+parts 1 and 2 are run as written on a fresh Debian machine every week
+and whenever the guide changes, and part 3's server is started with its
+settings and sent the conversation's tool calls.
+
+Already use Quicklisp? Skip its install below. If any of the five
+repositories under *Fetch the libraries* is already in
+`~/quicklisp/local-projects/`, move it aside first: Quicklisp loads
+whichever copy it finds, and the clone would fail on the one already
+there.
 
 ## Install SBCL
 
@@ -36,7 +43,8 @@ installs it in `~/quicklisp/` and loads it each time SBCL starts.
 ## Fetch the libraries
 
 Five repositories are not in Quicklisp: the engine, its time library,
-the agent library, its MCP library and the condition library under it.
+the agent library, its MCP library and the observability library
+under that.
 These are the commits this site was built from.
 
 {{< clones >}}

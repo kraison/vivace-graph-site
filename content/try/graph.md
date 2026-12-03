@@ -7,6 +7,8 @@ weight: 1
 A farm's fields, the channels that carry water between them, and the
 pumps that stand in them. Start SBCL with
 `sbcl --dynamic-space-size 4096` and type each step at its prompt.
+Under each step is its result, the value of its last form, as SBCL
+prints it but in lower case.
 
 ## Start
 
@@ -45,9 +47,10 @@ Which pumps are in field-3? Find the field, then follow the
 
 ## Ask in Prolog
 
-The same question as a Prolog query. Every vertex and edge type is a
-predicate, so the query reads as the question does: a field named
-field-3, a pump located in it, and that pump's name.
+The same question as a Prolog query. Every edge type is a predicate,
+and `is-a` tests a vertex's type, so the query reads as the question
+does: a field named field-3, a pump located in it, and that pump's
+name.
 
 {{< guide "1-graph.lisp" "query" >}}
 {{< guide-output "1-graph.lisp" "query" >}}
@@ -65,7 +68,7 @@ its answers, so a cycle of channels cannot send it round forever.
 ## Find the shortest path
 
 Graph algorithms are predicates too. The shortest way for water from
-field-1 to field-4, weighed by the channels' lengths:
+field-1 to field-4, weighted by the channels' lengths:
 
 {{< guide "1-graph.lisp" "shortest-path" >}}
 {{< guide-output "1-graph.lisp" "shortest-path" >}}

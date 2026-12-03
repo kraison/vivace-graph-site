@@ -7,7 +7,7 @@
 
  :public-repos ("vivace-graph" "cl-llm" "cl-temporal-extent"
                 "vivace-cabinet" "cl-mcp" "cl-mcp-server" "opsis" "telos"
-                "vivace-graph-site")
+                "vivace-graph-site" "cl-kyoto-cabinet")
 
  :repos
  ((:name "vivace-graph"

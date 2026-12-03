@@ -49,6 +49,20 @@ pathname.  REL-PATH must be a relative Unix path string."
     (is (equal "See [r](https://example.org/site/docs/rules/)."
                (rewrite-links "See [r](rules.md)." :markdown res)))))
 
+(test label-across-a-line-break
+  ;; vivace-graph's docs/architecture.md wraps its figures' alt text.
+  (let ((res (table-resolver "architecture/layers.svg"
+                             "/site/src/vg/docs/architecture/layers.svg")))
+    (is (equal (format nil "![The layers,~%in load order](~A)"
+                       "/site/src/vg/docs/architecture/layers.svg")
+               (rewrite-links (format nil "![The layers,~%in load ~
+                                           order](architecture/layers.svg)")
+                              :markdown res)))
+    ;; A blank line ends the paragraph, so no link spans it.
+    (is (equal (format nil "[a~%~%b](architecture/layers.svg)")
+               (rewrite-links (format nil "[a~%~%b](architecture/layers.svg)")
+                              :markdown res)))))
+
 (test fragment-is-kept
   (let ((res (table-resolver "rules.md"
                              "https://example.org/site/docs/rules/")))

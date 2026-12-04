@@ -5,6 +5,26 @@ Notable changes to the site and its build. Format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **The theme review's minor findings** (#5):
+  - The stored theme's key is `vg-theme`, and only `light` or `dark`
+    is accepted.
+  - Safari 13's `addListener` fallback.
+  - Copy reports a refusal, and a live region reads out its result.
+  - `site.js` is fingerprinted.
+  - The highlighter keeps unknown entities and `|...|` and `\`
+    escapes whole, and counts a block only when it changes.
+  - API packages are grouped by library under lower-case titles.
+  - A library's folders read in manifest order.
+  - The manual's front page links on to Chapter 1.
+  - The home page's what-it-does block has a heading.
+  - Org chapters run h1, h2, h3.
+  - Narrow screens get a collapsed "On this page" list.
+  - Builds are always Hugo's production environment.
+  - The search index's segment rule is tested, and the index leaves
+    out empty text.
+
 ### Added
 
 - **One command to publish** (#4): `scripts/deploy.sh` refuses a dirty

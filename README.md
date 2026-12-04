@@ -118,6 +118,19 @@ To change a part, edit its script, run it in a home of your own with
 guide/1-graph.lisp`, read every line it prints, and save that as the
 `.expected` file.
 
+## Deploying
+
+    scripts/deploy.sh --dry-run   # everything but the copy
+    scripts/deploy.sh             # publish
+
+One command builds from the manifest and publishes, stopping at the
+first failure: the tree must be clean, the build strict, every
+repository's ref a tag, and the guide's check must pass on the commits
+the build resolved (`--here` runs it without a container). Then
+`public/` is copied with rsync to `$VGSITE_DEPLOY`, a `HOST:DIR/` kept
+outside this repository, beside the word lists. rsync 3 is needed for
+`--delay-updates`; macOS's own `openrsync` lacks it.
+
 ## Adding a repository
 
 Add an entry to `site.sexp`'s `:repos`: its `:name`, `:url` and `:ref`,

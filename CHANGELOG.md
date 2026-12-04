@@ -7,6 +7,11 @@ Notable changes to the site and its build. Format follows
 
 ### Added
 
+- **One command to publish** (#4): `scripts/deploy.sh` refuses a dirty
+  tree, builds strictly, refuses a repository whose ref is not a tag,
+  runs the guide's check on the build's commits, and copies `public/`
+  with rsync to `$VGSITE_DEPLOY`, which is kept outside the
+  repository. `--dry-run` lists the copy instead.
 - **The local file URL check** (#4): a strict build refuses a page or
   the search index that contains `file://`. A build from a
   local-source manifest, made to test unpushed fixes, puts such URLs,

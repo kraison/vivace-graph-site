@@ -20,8 +20,10 @@ Notable changes to the site and its build. Format follows
 
 ### Changed
 
-- **The engine is pinned to its release** (#4): the manifest builds
-  vivace-graph at `v5.2.0` rather than `experiment`.
+- **Every repository is pinned to a release** (#4): the manifest
+  builds vivace-graph at `v5.2.0`, cl-llm, vivace-cabinet and opsis at
+  `v0.1.0`, cl-temporal-extent at `v0.5.0`, cl-mcp at `v0.3.0` and
+  cl-mcp-server at `v0.4.4`, rather than at branches.
 
 - **The dropped-HTML check** (#3): `check-site` reports a page where
   Markdown dropped text it read as an HTML tag, such as `<goal>` in

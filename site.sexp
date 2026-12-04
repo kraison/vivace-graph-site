@@ -1,7 +1,7 @@
 ;;; The manifest: which repositories the site publishes, at which ref,
 ;;; and which of their files become which pages.  Read by
 ;;; vgsite:read-manifest; the format is the build plan's Task 1.
-;;; Refs are branch names until the next engine release, then tags.
+;;; Every ref is a release tag; scripts/deploy.sh refuses a branch.
 
 (:base-url "https://www.chatsubolabs.com/vivace-graph/"
 
@@ -35,7 +35,7 @@
 
   (:name "cl-llm"
    :url "https://github.com/kraison/cl-llm"
-   :ref "main"
+   :ref "v0.1.0"
    :pages (("README.md" :section "libraries/cl-llm" :slug "_index"
                         :title "cl-llm")
            ("docs/agent-memory.md" :section "libraries/cl-llm" :weight 10)
@@ -49,7 +49,7 @@
 
   (:name "cl-temporal-extent"
    :url "https://github.com/kraison/cl-temporal-extent"
-   :ref "master"
+   :ref "v0.5.0"
    :pages (("README.md" :section "libraries/cl-temporal-extent"
                         :slug "_index" :title "cl-temporal-extent"))
    :changelog "CHANGELOG.md"
@@ -57,7 +57,7 @@
 
   (:name "vivace-cabinet"
    :url "https://github.com/kraison/vivace-cabinet"
-   :ref "main"
+   :ref "v0.1.0"
    :pages (("README.md" :section "libraries/vivace-cabinet" :slug "_index"
                         :title "vivace-cabinet")
            ("docs/conformance.md" :section "libraries/vivace-cabinet"
@@ -71,7 +71,7 @@
 
   (:name "cl-mcp"
    :url "https://github.com/kraison/cl-mcp"
-   :ref "main"
+   :ref "v0.3.0"
    :pages (("README.md" :section "libraries/cl-mcp" :slug "_index"
                         :title "cl-mcp"))
    :api (:systems ("cl-mcp" "cl-mcp/client")
@@ -79,7 +79,7 @@
 
   (:name "cl-mcp-server"
    :url "https://github.com/kraison/cl-mcp-server"
-   :ref "main"
+   :ref "v0.4.4"
    :pages (("README.md" :section "libraries/cl-mcp-server" :slug "_index"
                         :title "cl-mcp-server")
            ("docs/quickstart.md" :section "libraries/cl-mcp-server"
@@ -96,4 +96,4 @@
   ;; API reference's child image needs it on the registry.
   (:name "opsis"
    :url "https://github.com/kraison/opsis"
-   :ref "main")))
+   :ref "v0.1.0")))

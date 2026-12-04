@@ -33,12 +33,13 @@ in one commit on main.  Returns its file:// URL."
              (uiop:native-namestring root))))))
 
 (defun write-build-root (root alpha-url beta-url
-                         &key broken pages manual files)
+                         &key broken pages manual folders files)
   "Lay out a site at ROOT: this checkout's hugo.toml and theme, a home
 page, PAGES (an alist of content path and text), and a manifest naming
 ALPHA-URL and BETA-URL.  With BROKEN, the home page links to a page that
-does not exist; with MANUAL, alpha's manual is split into docs/manual/.
-FILES is an alist of root-relative path and text, written last."
+does not exist; with MANUAL, alpha's manual is split into docs/manual/;
+with FOLDERS, alpha's tutorials/ and how-to/ globs are listed, in that
+order.  FILES is an alist of root-relative path and text, written last."
   (ensure-directories-exist root)
   (uiop:copy-file (asdf:system-relative-pathname :vgsite "hugo.toml")
                   (merge-pathnames "hugo.toml" root))
@@ -69,9 +70,18 @@ FILES is an alist of root-relative path and text, written last."
           :pages ((\"README.md\" :section \"libraries/beta\"
                                  :slug \"_index\" :title \"beta\")))))"
            alpha-url
-           (and manual
-                (concatenate 'string "(\"docs/manual.org\" :section \"docs\""
-                             " :slug \"manual\" :split :chapters)"))
+           (format nil "~@[~A~]~@[ ~A~]"
+                   (and manual
+                        (concatenate 'string
+                                     "(\"docs/manual.org\" :section \"docs\""
+                                     " :slug \"manual\" :split :chapters)"))
+                   (and folders
+                        (concatenate
+                         'string
+                         "(\"docs/tutorials/*.md\""
+                         " :section \"libraries/alpha/tutorials\")"
+                         " (\"docs/how-to/*.md\""
+                         " :section \"libraries/alpha/how-to\")")))
            beta-url)))
 
 (defparameter *fixture-manual*
@@ -83,11 +93,11 @@ FILES is an alist of root-relative path and text, written last."
   "Alpha's manual: two parts, three chapters, by Ada Writer.")
 
 (defmacro with-build-fixture ((root alpha beta cache
-                               &key broken pages manual files)
+                               &key broken pages manual folders files)
                               &body body)
   "Bind ROOT to a site root over two fixture repositories, whose
 directories are ALPHA and BETA, and CACHE to an empty fetch cache.
-BROKEN, PAGES, MANUAL and FILES are passed to WRITE-BUILD-ROOT."
+BROKEN, PAGES, MANUAL, FOLDERS and FILES are passed to WRITE-BUILD-ROOT."
   (let ((tmp (gensym "TMP")))
     `(with-temp-dir (,tmp)
        (let* ((,root (merge-pathnames "site/" ,tmp))
@@ -101,6 +111,8 @@ BROKEN, PAGES, MANUAL and FILES are passed to WRITE-BUILD-ROOT."
            `(("README.md" . ,(format nil "# alpha~%~%Read [a](docs/a.md).~%"))
              ("docs/a.md" . ,(format nil "# A~%~%Back to [b](../README.md).~%"))
              ("docs/manual.org" . ,*fixture-manual*)
+             ("docs/tutorials/first.md" . ,(format nil "# First~%~%One.~%"))
+             ("docs/how-to/fix.md" . ,(format nil "# Fix~%~%Two.~%"))
              ("CHANGELOG.md"
               . ,(format nil "# Changelog~%~%## [Unreleased]~%~%- New.~%"))
              ;; A system for the API reference's child image to load.
@@ -115,7 +127,8 @@ BROKEN, PAGES, MANUAL and FILES are passed to WRITE-BUILD-ROOT."
           (init-build-repo
            ,beta
            `(("README.md" . ,(format nil "# beta~%~%Hello.~%"))))
-          :broken ,broken :pages ,pages :manual ,manual :files ,files)
+          :broken ,broken :pages ,pages :manual ,manual
+          :folders ,folders :files ,files)
          ,@body))))
 
 (defun public-file (root path)
@@ -223,6 +236,24 @@ BROKEN, PAGES, MANUAL and FILES are passed to WRITE-BUILD-ROOT."
                 (public-text root "index.html")))
     (is (null (directory (merge-pathnames "public/**/*.ttf" root))))))
 
+(test build-ignores-an-exported-hugo-environment
+  ;; HUGO_ENVIRONMENT=development in the shell must not publish the
+  ;; preview's copy of the font (config/development/; #5).
+  (with-build-fixture (root alpha beta cache
+                       :files '(("config/development/hugo.toml"
+                                 . "[params]
+  wordmarkFont = \"dev-fonts/NEUROPOL.ttf\"
+")))
+    (let ((saved (uiop:getenv "HUGO_ENVIRONMENT")))
+      (unwind-protect
+           (progn
+             (setf (uiop:getenv "HUGO_ENVIRONMENT") "development")
+             (vgsite:build :root root :cache cache :words nil))
+        (setf (uiop:getenv "HUGO_ENVIRONMENT") (or saved ""))))
+    (let ((home (public-text root "index.html")))
+      (is (search "/wp-content/uploads/fonts/NEUROPOL.ttf" home))
+      (is (null (search "dev-fonts" home))))))
+
 (defparameter *try-page*
   (format nil "---~%title: \"Try it\"~%---~%")
   "A Try it page's front matter, for the nav tests.")
@@ -277,6 +308,18 @@ up to its closing tag of the same name; \"\" when there is none."
       ;; The loop's rule goes through the highlighter.
       (is (search "(<span class=\"hl-d\">&lt;-</span>" home)))))
 
+(test home-does-has-a-heading
+  ;; The block's h3s need an h2 of their own, or they read as part of
+  ;; the loop (#5).  It is hidden, so the look is unchanged.
+  (with-build-fixture (root alpha beta cache)
+    (vgsite:build :root root :cache cache :words nil)
+    (is (cl-ppcre:scan
+         (concatenate 'string
+                      "<section class=\"does\" aria-labelledby=\"does-title\">"
+                      "\\s*<h2 id=\"does-title\" class=\"visually-hidden\">"
+                      "What the engine does</h2>")
+         (public-text root "index.html")))))
+
 (test home-lists-libraries
   (with-build-fixture (root alpha beta cache)
     (vgsite:build :root root :cache cache :words nil)
@@ -323,6 +366,14 @@ up to its closing tag of the same name; \"\" when there is none."
       (is (search "/vivace-graph/docs/manual/chapter-1-hello/" links))
       (is (search "/vivace-graph/docs/manual/chapter-3-again/" links)))))
 
+(test manual-front-page-links-next
+  ;; A section's front page leads on to its first page (#5).
+  (with-build-fixture (root alpha beta cache :manual t)
+    (vgsite:build :root root :cache cache :words nil)
+    (let ((links (html-section (public-text root "docs/manual/index.html")
+                               "prevnext")))
+      (is (search "/vivace-graph/docs/manual/chapter-1-hello/" links)))))
+
 (test source-links-to-github
   (with-build-fixture (root alpha beta cache :manual t)
     (vgsite:build :root root :cache cache :words nil)
@@ -342,6 +393,17 @@ up to its closing tag of the same name; \"\" when there is none."
                 (html-section (chapter-2 root) "source")))))
 
 ;;; Search (theme plan, Task 5).
+
+(test library-folders-keep-manifest-order
+  ;; tutorials/ is listed before how-to/, so it reads first, though
+  ;; how-to sorts first alphabetically (#5).
+  (with-build-fixture (root alpha beta cache :folders t)
+    (vgsite:build :root root :cache cache :words nil)
+    (let* ((html (public-text root "libraries/alpha/index.html"))
+           (first (search "/vivace-graph/libraries/alpha/tutorials/first/"
+                          html))
+           (fix (search "/vivace-graph/libraries/alpha/how-to/fix/" html)))
+      (is (and first fix (< first fix))))))
 
 (defun built-page-urls (root)
   "The URL of every page under ROOT's public/, from its index.html files."
@@ -379,7 +441,21 @@ up to its closing tag of the same name; \"\" when there is none."
                               "packages")))
       (is (search "/vivace-graph/api/alpha-sample/" list))
       (is (cl-ppcre:scan "1 of 1 exported symbols? ha(?:s|ve) a docstring"
-                         list)))))
+                         list)))
+    ;; Each library's packages under its name (#5).
+    (is (cl-ppcre:scan "<h2[^>]*>alpha</h2>\\s*<dl class=\"packages\">"
+                       (public-text root "api/index.html")))))
+
+(test page-has-inline-contents-under-its-title
+  ;; Below the width where the margin box hides, a collapsed list under
+  ;; the title takes its place; site.js fills and shows it (#5).
+  (with-build-fixture (root alpha beta cache :manual t)
+    (vgsite:build :root root :cache cache :words nil)
+    (is (cl-ppcre:scan
+         (concatenate 'string
+                      "(?s)<h1>[^<]*</h1>\\s*<nav class=\"toc-inline\" "
+                      "aria-label=\"On this page\" data-toc-inline hidden>")
+         (chapter-2 root)))))
 
 (test api-page-has-a-filter-not-contents
   (with-build-fixture (root alpha beta cache)
@@ -405,7 +481,9 @@ up to its closing tag of the same name; \"\" when there is none."
                    'string "\"title\":\"First steps\","
                    "\"url\":\"/vivace-graph/docs/manual/chapter-1-hello/"
                    "#first-steps\"")
-                  index)))))
+                  index))
+      ;; An empty text is left out, not written (#5).
+      (is (null (search "\"text\":\"\"" index))))))
 
 ;;; The guide's shortcodes (written-pages plan, Tasks 1 and 2).
 

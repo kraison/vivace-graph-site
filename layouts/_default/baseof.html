@@ -8,11 +8,12 @@
   <meta name="description" content="{{ . }}">
   {{- end }}
   {{- /* A stored theme, before the first paint; site.js does the rest. */}}
-  <script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <script>try { var t = localStorage.getItem("vg-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
   <style>@font-face { font-family: Neuropol; font-display: swap; src: url("{{ site.Params.wordmarkFont | relURL }}") format("truetype"); }</style>
   {{- $css := resources.Get "css/site.css" | minify | fingerprint }}
   <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
-  <script src="{{ "js/site.js" | relURL }}" defer></script>
+  {{- $js := resources.Get "js/site.js" | minify | fingerprint }}
+  <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to the content</a>

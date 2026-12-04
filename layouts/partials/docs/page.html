@@ -1,5 +1,6 @@
 {{- /* Every page but the home page: sidebar, article, and the "On this
-       page" box that site.js fills from the article's headings.  An API
+       page" box that site.js fills from the article's headings, in the
+       margin or, on a narrow screen, collapsed under the title.  An API
        package has a filter instead: one has 812 entries. */ -}}
 {{- $package := and (eq .Section "api") (not .IsSection) }}
 <div class="docs">
@@ -12,6 +13,9 @@
     <p class="part">{{ . }}</p>
     {{- end }}
     <h1>{{ .Title }}</h1>
+    {{- if not $package }}
+    <nav class="toc-inline" aria-label="On this page" data-toc-inline hidden></nav>
+    {{- end }}
     {{- if $package }}
     <input class="filter" type="search" placeholder="Filter this package"
            aria-label="Filter this package's symbols" data-filter hidden>

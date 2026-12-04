@@ -72,8 +72,9 @@ others.
   source link, previous and next, and the section listings.
 - `assets/css/site.css`: the colour tokens, light and dark, and every
   style. Dark follows the system until the reader picks.
-- `static/js/site.js`: the theme switch, Copy buttons, the "On this
+- `assets/js/site.js`: the theme switch, Copy buttons, the "On this
   page" box, search and the API filter. Every page reads without it.
+  Hugo minifies and fingerprints it, as it does the stylesheet.
 - `data/home.toml`: the home page's words.
 - `src/highlight.lisp`: colours Lisp and Prolog in `public/` after
   Hugo, whose own highlighting is off.

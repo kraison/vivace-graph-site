@@ -1,22 +1,24 @@
 {{- /* The search index: one entry per page, its text cut to 400 words,
        and one per heading with an id, so a section or an API symbol
-       deep in a long page is found too.  site.js fetches it on the
-       first focus of the search field. */ -}}
+       deep in a long page is found too.  An empty text is left out.
+       site.js fetches it on the first focus of the search field. */ -}}
 {{- $entries := slice }}
 {{- range site.Pages }}
   {{- $page := . }}
   {{- $words := split (trim (replaceRE `\s+` " " .Plain) " ") " " }}
-  {{- $entries = $entries | append (dict
+  {{- $entry := dict
         "title" .Title
         "url" .RelPermalink
-        "section" (partial "docs/label.html" .FirstSection)
-        "text" (delimit (first 400 $words) " ")) }}
+        "section" (partial "docs/label.html" .FirstSection) }}
+  {{- with delimit (first 400 $words) " " }}
+    {{- $entry = merge $entry (dict "text" .) }}
+  {{- end }}
+  {{- $entries = $entries | append $entry }}
   {{- range findRESubmatch `<h[2-5] id="([^"]+)">((?s).*?)</h[2-5]>` .Content }}
     {{- $entries = $entries | append (dict
           "title" (index . 2 | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace)
           "url" (printf "%s#%s" $page.RelPermalink (index . 1))
-          "section" $page.Title
-          "text" "") }}
+          "section" $page.Title) }}
   {{- end }}
 {{- end }}
 {{- $entries | jsonify }}

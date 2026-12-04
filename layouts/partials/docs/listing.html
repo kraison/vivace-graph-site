@@ -1,15 +1,31 @@
 {{- /* What a section page lists below its own text: the API index its
-       packages with their docstring counts, News every note and article,
-       and any other section with no text of its own its pages. */ -}}
+       packages with their docstring counts, under each library's name,
+       News every note and article, and any other section with no text
+       of its own its pages. */ -}}
 {{- if eq .Section "api" }}
-<dl class="packages">
+  {{- $library := "" }}
+  {{- $open := false }}
   {{- range .RegularPages.ByWeight }}
-  <dt><a href="{{ .RelPermalink }}">{{ lower .Title }}</a></dt>
+    {{- $this := default "" .Params.library }}
+    {{- if or (not $open) (ne $this $library) }}
+      {{- if $open }}
+</dl>
+      {{- end }}
+      {{- $library = $this }}
+      {{- $open = true }}
+      {{- with $library }}
+<h2 id="{{ anchorize . }}">{{ . }}</h2>
+      {{- end }}
+<dl class="packages">
+    {{- end }}
+  <dt><a href="{{ .RelPermalink }}">{{ .Title }}</a></dt>
   {{- with findRE `^[^.]*exported symbols?[^.]*\.` .Plain 1 }}
   <dd>{{ index . 0 }}</dd>
   {{- end }}
   {{- end }}
+  {{- if $open }}
 </dl>
+  {{- end }}
 {{- else if and (eq .Section "news") (eq . .FirstSection) }}
 <ul class="news">
   {{- range .RegularPagesRecursive.ByWeight }}

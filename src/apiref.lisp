@@ -61,12 +61,13 @@ LOG is overwritten, not appended to."
         t)
     (uiop:subprocess-error () nil)))
 
-(defun generate-api (repo src-root out-dir)
+(defun generate-api (repo src-root out-dir &key (first-weight 1))
   "Write REPO's API reference pages into OUT-DIR and return their paths.
 It runs a child SBCL, with SRC-ROOT first in ASDF's source registry, to
-load REPO's systems and write one Markdown page per package.  The trap:
-the child is a fresh image, so every system must be findable under
-SRC-ROOT or through Quicklisp."
+load REPO's systems and write one Markdown page per package, weighted
+from FIRST-WEIGHT and named for REPO's library.  The trap: the child is
+a fresh image, so every system must be findable under SRC-ROOT or
+through Quicklisp."
   (let* ((api (repo-api repo))
          (systems (mapcar #'string (getf api :systems)))
          (packages (mapcar #'string (getf api :packages)))
@@ -86,10 +87,11 @@ SRC-ROOT or through Quicklisp."
                             "--load" (uiop:native-namestring script)
                             "--eval"
                             (format nil
-                                    "(vgsite-apiref:main ~S ~S '~S '~S)"
+                                    "(vgsite-apiref:main ~S ~S '~S '~S ~D ~S)"
                                     (uiop:native-namestring registry-root)
                                     (uiop:native-namestring out)
-                                    systems packages))
+                                    systems packages first-weight
+                                    (repo-name repo)))
                       log)
                (error 'apiref-error
                       :message

@@ -6,8 +6,30 @@
   var root = document.documentElement;
   var systemDark = window.matchMedia("(prefers-color-scheme: dark)");
 
+  // The key is prefixed: the origin is shared with WordPress (#5).
   function store(theme) {
-    try { localStorage.setItem("theme", theme); } catch (e) { /* private */ }
+    try {
+      localStorage.setItem("vg-theme", theme);
+    } catch (e) { /* private browsing */ }
+  }
+
+  // Safari 13 and older have only addListener on a MediaQueryList.
+  function onChange(query, handler) {
+    if (query.addEventListener) query.addEventListener("change", handler);
+    else if (query.addListener) query.addListener(handler);
+  }
+
+  // One polite live region, so a Copy's result is read out.
+  var status = null;
+  function announce(text) {
+    if (!status) {
+      status = document.createElement("div");
+      status.className = "visually-hidden";
+      status.setAttribute("aria-live", "polite");
+      document.body.appendChild(status);
+    }
+    status.textContent = "";
+    setTimeout(function () { status.textContent = text; }, 50);
   }
 
   // The theme in force: a stored choice, else the system's.
@@ -29,7 +51,7 @@
       store(next);
       label();
     });
-    systemDark.addEventListener("change", label);
+    onChange(systemDark, label);
     label();
     button.hidden = false;
   }
@@ -49,20 +71,28 @@
       button.type = "button";
       button.className = "copy";
       button.textContent = "Copy";
+      function show(text) {
+        button.textContent = text;
+        announce(text);
+        setTimeout(function () { button.textContent = "Copy"; }, 1500);
+      }
       button.addEventListener("click", function () {
         navigator.clipboard.writeText(pre.textContent).then(function () {
-          button.textContent = "Copied";
-          setTimeout(function () { button.textContent = "Copy"; }, 1500);
+          show("Copied");
+        }, function () {
+          show("Copy failed");
         });
       });
       box.insertBefore(button, pre);
     });
   }
 
-  // "On this page": the article's top two heading levels that have ids.
-  // A page with fewer than two such headings gets no box.
+  // "On this page": the article's top two heading levels that have ids,
+  // in the margin box and, for narrow screens, in a collapsed list under
+  // the title (CSS shows one).  Fewer than two such headings, neither.
   function contents() {
     var box = document.querySelector("[data-toc]");
+    var inline = document.querySelector("[data-toc-inline]");
     var article = document.querySelector(".docs article");
     if (!box || !article) return;
     var found = article.querySelectorAll("h2[id], h3[id], h4[id]");
@@ -72,17 +102,29 @@
       return level(h) <= top + 1;
     });
     if (heads.length < 2) return;
+    function links(into) {
+      heads.forEach(function (h) {
+        var a = document.createElement("a");
+        a.href = "#" + h.id;
+        a.textContent = h.textContent;
+        if (level(h) > top) a.className = "sub";
+        into.appendChild(a);
+      });
+    }
     var title = document.createElement("h2");
     title.textContent = "On this page";
     box.appendChild(title);
-    heads.forEach(function (h) {
-      var a = document.createElement("a");
-      a.href = "#" + h.id;
-      a.textContent = h.textContent;
-      if (level(h) > top) a.className = "sub";
-      box.appendChild(a);
-    });
+    links(box);
     box.hidden = false;
+    if (inline) {
+      var details = document.createElement("details");
+      var summary = document.createElement("summary");
+      summary.textContent = "On this page";
+      details.appendChild(summary);
+      links(details);
+      inline.appendChild(details);
+      inline.hidden = false;
+    }
   }
 
   function level(heading) { return Number(heading.tagName.charAt(1)); }
@@ -115,7 +157,7 @@
       var inText = [];
       pages.forEach(function (page) {
         var title = page.title.toLowerCase();
-        var all = title + " " + page.text.toLowerCase();
+        var all = title + " " + (page.text || "").toLowerCase();
         function has(text) {
           return words.every(function (w) { return text.indexOf(w) >= 0; });
         }

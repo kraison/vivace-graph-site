@@ -117,9 +117,10 @@ The trap: an undocumented symbol's documentation is NIL."
 The trap: NIL and the empty string both mean undocumented."
   (and (stringp doc) (plusp (length doc))))
 
-(defun write-package-page (package name weight out-dir)
-  "Write PACKAGE's API page to OUT-DIR as NAME.md and return NIL.
-The trap: it overwrites a page of the same name without warning."
+(defun write-package-page (package name weight library out-dir)
+  "Write PACKAGE's API page to OUT-DIR as NAME.md, titled NAME in lower
+case and naming LIBRARY, and return NIL.  The trap: it overwrites a page
+of the same name without warning."
   (let* ((symbols (let ((result '()))
                     (do-external-symbols (symbol package)
                       (push symbol result))
@@ -135,8 +136,9 @@ The trap: it overwrites a page of the same name without warning."
                               :if-exists :supersede
                               :if-does-not-exist :create
                               :external-format :utf-8)
-      (format out "---~%title: \"~A\"~%weight: ~D~%---~%~%"
-              name weight)
+      (format out "---~%title: \"~(~A~)\"~%weight: ~D~%~
+                   ~@[library: \"~A\"~%~]---~%~%"
+              name weight library)
       (format out "~D of ~D exported symbols have a docstring.~%"
               documented (length entries))
       (loop for symbol in symbols
@@ -150,11 +152,13 @@ The trap: it overwrites a page of the same name without warning."
                  (format out "~%~A~%"
                          (vgsite:escape-markdown doc)))))))
 
-(defun main (registry-root out-dir systems packages)
-  "Write a page per package in PACKAGES to OUT-DIR and return NIL.
-SYSTEMS are quickloaded after REGISTRY-ROOT is made the first ASDF
-source registry.  The trap: this is the child image, and it exits
-non-zero on a system or package it cannot find."
+(defun main (registry-root out-dir systems packages
+             &optional (first-weight 1) library)
+  "Write a page per package in PACKAGES to OUT-DIR, weighted from
+FIRST-WEIGHT and naming LIBRARY, and return NIL.  SYSTEMS are
+quickloaded after REGISTRY-ROOT is made the first ASDF source registry.
+The trap: this is the child image, and it exits non-zero on a system or
+package it cannot find."
   (asdf:initialize-source-registry
    `(:source-registry (:tree ,registry-root)
      :inherit-configuration))
@@ -163,9 +167,9 @@ non-zero on a system or package it cannot find."
   (let ((out (uiop:ensure-directory-pathname out-dir)))
     (ensure-directories-exist out)
     (loop for name in packages
-          for weight from 1
+          for weight from first-weight
           for package = (package-designator name)
           do (unless package
                (error "No package named ~A after loading ~A."
                       name systems))
-             (write-package-page package name weight out))))
+             (write-package-page package name weight library out))))

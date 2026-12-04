@@ -1,6 +1,8 @@
 {{- /* A section's regular pages in reading order: those at its root by
-       weight, then each folder's in turn (a library's how-to/, ...).
-       The sidebar and the previous and next links share it. */ -}}
+       weight, then each folder's in turn (a library's tutorials/,
+       how-to/, ...), in the order the manifest lists them, which their
+       pages' weights carry (#5).  The sidebar and the previous and next
+       links share it. */ -}}
 {{- $section := . }}
 {{- $dir := "" }}
 {{- with $section.File }}{{ $dir = .Dir }}{{ end }}
@@ -16,7 +18,7 @@
   {{- end }}
 {{- end }}
 {{- $order := $root }}
-{{- range sort $folders }}
+{{- range $folders }}
   {{- $folder := . }}
   {{- range $section.RegularPages.ByWeight }}
     {{- if and .File (eq (strings.TrimPrefix $dir .File.Dir) $folder) }}

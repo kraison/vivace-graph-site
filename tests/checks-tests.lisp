@@ -99,6 +99,15 @@
     (is (= 1 (length problems)))
     (is (search "index.json:" (first problems)))))
 
+(test segment-word-in-an-index-url-found
+  ;; The index's "url" values are paths: a segment word there counts,
+  ;; and the same word in its text does not.  The fixture is written
+  ;; as Hugo writes the index, with no space after the colon.
+  (let ((problems (checked-fixture "segment-index"
+                                   '(("hostalpha" :segment)))))
+    (is (= 1 (length problems)))
+    (is (search "index.json:" (first problems)))))
+
 (test third-party-resource-found
   ;; A page must not load anything from another origin (theme plan,
   ;; global constraints); a link to one is fine.

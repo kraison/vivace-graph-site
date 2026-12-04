@@ -154,9 +154,9 @@ Traversal above PUBLIC-DIR is rejected, even if that file exists."
            (merge-pathnames "index.html"
                             (uiop:ensure-directory-pathname target)))))))
 
-(defun check-site (public-dir site &key words)
+(defun check-site (public-dir site &key words strict)
   "Check HTML and JSON under PUBLIC-DIR and return PAGE: reason problem
-strings.  JSON gets the word check only.
+strings.  JSON gets the word and, when STRICT, file URL checks only.
 WORDS must be loaded (word kind) entries, not word-list pathnames."
   (let ((root (uiop:ensure-directory-pathname
                (uiop:ensure-absolute-pathname public-dir)))
@@ -176,16 +176,23 @@ WORDS must be loaded (word kind) entries, not word-list pathnames."
                                urls)
                          (bounded-word-p word text nil))
                  (problem page "forbidden ~A: ~A" kind word)))))
+         (check-file-urls (page text)
+           ;; A local-source build's clone URLs name a home folder (#4).
+           (when (and strict (search "file://" text))
+             (problem page "local file URL: built from a local-source ~
+                            manifest; publish a build from its own URLs")))
          (check-json (file)
            ;; The search index: page text, and pages' "url" values.
            (let ((text (uiop:read-file-string file :external-format :utf-8)))
              (check-words file text
                           (cl-ppcre:all-matches-as-strings
-                           "(?<=\"url\":\")[^\"]*" text))))
+                           "(?<=\"url\":\")[^\"]*" text))
+             (check-file-urls file text)))
          (check-page (page)
            (let* ((html (uiop:read-file-string page))
                   (links (html-attributes html '("href" "src"))))
              (check-words page html (mapcar #'second links))
+             (check-file-urls page html)
              ;; A page loads nothing from another origin (theme plan).
              (dolist (url (third-party-resources html site))
                (problem page "third-party resource: ~A" url))

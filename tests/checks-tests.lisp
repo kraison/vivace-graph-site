@@ -5,7 +5,7 @@
 (def-suite checks-tests :in vgsite-tests)
 (in-suite checks-tests)
 
-(defun checked-fixture (name &optional words)
+(defun checked-fixture (name &optional words strict)
   "Check fixture NAME and return its problems; WORDS are already loaded."
   (with-temp-file (manifest
                    "(:base-url \"https://example.org/site/\"
@@ -13,7 +13,7 @@
     (check-site
      (asdf:system-relative-pathname
       :vgsite (format nil "tests/fixtures/public-~A/" name))
-     (read-manifest manifest) :words words)))
+     (read-manifest manifest) :words words :strict strict)))
 
 (test clean-site-has-no-problems
   (is (null (checked-fixture "clean"))))
@@ -114,3 +114,16 @@
   (let ((problems (checked-fixture "raw-html")))
     (is (= 1 (length problems)))
     (is (search "raw HTML" (first problems)))))
+
+(test file-url-refused-when-strict
+  ;; A build from a local-source manifest puts file:// clone URLs, with
+  ;; a local home folder, on the Try it pages (site#4).
+  (let ((problems (checked-fixture "file-url" nil t)))
+    (is (= 2 (length problems)))
+    (is (every (lambda (p) (search "local file URL" p)) problems))
+    (is (some (lambda (p) (search "index.html:" p)) problems))
+    (is (some (lambda (p) (search "index.json:" p)) problems))))
+
+(test file-url-allowed-when-not-strict
+  ;; While developing, a local-source build is the point.
+  (is (null (checked-fixture "file-url"))))

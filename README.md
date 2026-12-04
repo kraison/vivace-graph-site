@@ -27,11 +27,13 @@ here.
 ## Building
 
     scripts/build.sh            # build into public/ and check it
-    scripts/build.sh --strict   # a missing word list is a problem too
+    scripts/build.sh --strict   # a missing word list is a problem too,
+                                # and so is a file:// URL in a page
 
-The build exits 0 only when its checks find nothing. A problem in a
-published page, such as a broken link or a private name, is fixed in
-the repository the page comes from, never here.
+The build exits 0 only when its checks find nothing. Publish only a
+strict build. A problem in a published page, such as a broken link or
+a private name, is fixed in the repository the page comes from, never
+here.
 
 `$VGSITE_WORDS` names the word lists the check reads, colon-separated.
 They are kept outside this repository: a `.tsv` contributes its first
@@ -115,6 +117,19 @@ To change a part, edit its script, run it in a home of your own with
 `sbcl --dynamic-space-size 4096 --script guide/run-steps.lisp
 guide/1-graph.lisp`, read every line it prints, and save that as the
 `.expected` file.
+
+## Deploying
+
+    scripts/deploy.sh --dry-run   # everything but the copy
+    scripts/deploy.sh             # publish
+
+One command builds from the manifest and publishes, stopping at the
+first failure: the tree must be clean, the build strict, every
+repository's ref a tag, and the guide's check must pass on the commits
+the build resolved (`--here` runs it without a container). Then
+`public/` is copied with rsync to `$VGSITE_DEPLOY`, a `HOST:DIR/` kept
+outside this repository, beside the word lists. rsync 3 is needed for
+`--delay-updates`; macOS's own `openrsync` lacks it.
 
 ## Adding a repository
 

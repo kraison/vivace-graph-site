@@ -7,6 +7,24 @@ Notable changes to the site and its build. Format follows
 
 ### Added
 
+- **One command to publish** (#4): `scripts/deploy.sh` refuses a dirty
+  tree, builds strictly, refuses a repository whose ref is not a tag,
+  runs the guide's check on the build's commits, and copies `public/`
+  with rsync to `$VGSITE_DEPLOY`, which is kept outside the
+  repository. `--dry-run` lists the copy instead.
+- **The local file URL check** (#4): a strict build refuses a page or
+  the search index that contains `file://`. A build from a
+  local-source manifest, made to test unpushed fixes, puts such URLs,
+  with a local home folder, in the Try it clone commands; only a build
+  from the manifest's own URLs is published.
+
+### Changed
+
+- **Every repository is pinned to a release** (#4): the manifest
+  builds vivace-graph at `v5.2.0`, cl-llm, vivace-cabinet and opsis at
+  `v0.1.0`, cl-temporal-extent at `v0.5.0`, cl-mcp at `v0.3.0` and
+  cl-mcp-server at `v0.4.4`, rather than at branches.
+
 - **The dropped-HTML check** (#3): `check-site` reports a page where
   Markdown dropped text it read as an HTML tag, such as `<goal>` in
   prose, which it does silently. It found one in the engine's own

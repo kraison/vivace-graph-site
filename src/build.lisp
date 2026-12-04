@@ -121,7 +121,8 @@ warning; STRICT makes that a problem."
     (run-hugo root public)
     (highlight-site public)
     (let ((problems (check-site public site
-                                :words (and words (load-words words)))))
+                                :words (and words (load-words words))
+                                :strict strict)))
       ;; Hugo exits 0 with only a warning when it finds no layouts.
       (unless (probe-file (merge-pathnames "index.html" public))
         (push "public/: Hugo wrote no index.html; are layouts missing?"

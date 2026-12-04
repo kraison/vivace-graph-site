@@ -1,6 +1,6 @@
 # vivace-graph-site architecture
 
-Drawn from `pages-3` at 2026-12-03. The figures are SVGs drawn by
+Drawn from `main` at `c45ec26`, 2026-12-04. The figures are SVGs drawn by
 `docs/architecture/figures.py`, with every box placed by hand, using
 the shared helpers in `svgfig.py` (vendored from the diagrams skill, by
 way of kraison/vivace-graph). When a change alters what the figure
@@ -17,8 +17,9 @@ this one; `build/` and `public/` are generated and never committed.
 each and extracts it at a SHA into build/src/; place-pages,
 release-notes and a child SBCL per repository write generated content;
 Hugo builds public/ from it and the hand-written pages; check-site
-reports what must be fixed; highlight-site colours the code in public/
-before the checks.](architecture/pipeline.svg)
+reports what must be fixed, and in a strict build a file:// URL too;
+highlight-site colours the code in public/ before the
+checks.](architecture/pipeline.svg)
 
 `scripts/build.sh` checks Hugo's version and runs `vgsite:build`
 (`src/build.lisp`), which goes through these steps in order:
@@ -55,8 +56,11 @@ before the checks.](architecture/pipeline.svg)
   own highlighting is off, so the theme colours all code.
 - **Checks** (`src/checks.lisp`). `check-site` reads `public/` for words
   from the lists in `$VGSITE_WORDS`, kept outside this repository,
-  links to kraison repositories that are not public, and broken
-  internal links and anchors. The build also refuses a site with no
+  links to kraison repositories that are not public, broken internal
+  links and anchors, text Markdown dropped as raw HTML, and anything
+  loaded from another origin. A strict build also refuses `file://`,
+  which a build from local checkouts puts in the clone commands. The
+  build also refuses a site with no
   home page, since Hugo only warns when it finds no layouts.
   It reads `index.json` for the words as well. `build/build-info.sexp`
   records each repository's SHA.
@@ -89,3 +93,36 @@ runs those same commands:
 
 The workflow `.github/workflows/guide.yml` runs it on GitHub's hosted
 Ubuntu runner.
+
+## Publishing
+
+![Publishing: scripts/deploy.sh refuses a dirty tree, builds strictly,
+refuses a ref that is not a tag, runs the guide's check on the commits
+the build recorded, and only then copies public/ over SSH into the
+directory the web server's alias serves beside
+WordPress.](architecture/publish.svg)
+
+`scripts/deploy.sh` is the one command that publishes, and it stops at
+the first step that fails:
+
+- **A clean tree**, so what is published is a commit.
+- **A strict build**, the build above with a missing word list and a
+  `file://` URL counted as problems.
+- **Every ref a tag:** each repository in `build/data/build.json`
+  must have its ref under `refs/tags/` (`git ls-remote --tags`).
+- **The guide's check** on the commits that build recorded
+  (`check-guide.sh --pins build/data/build.json`), so the commits the
+  Try it pages show are the ones that ran. `--here` runs it without a
+  container.
+- **The copy:** rsync sends `public/` to `$VGSITE_DEPLOY`, a
+  `HOST:DIR/` kept outside this repository, and holds deletions and
+  renames until every file has arrived.
+
+On the web server, an `Alias /vivace-graph/` in the HTTPS virtual host
+serves that directory as static files; WordPress keeps its own
+document root, and the wordmark font comes from it. The figure leaves
+out the build's own steps, drawn above.
+
+*Drawn from:* `scripts/deploy.sh`, `src/checks.lisp` (`check-site`'s
+`:strict`), `src/build.lisp`, and the web server's virtual host as
+applied on 2026-12-04.

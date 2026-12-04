@@ -25,13 +25,14 @@ from svgfig import Fig, write_figures  # noqa: E402  (vendored beside us)
 # Column 4 x 760..970: the hand-written site, generated content, Hugo.
 # A spine at x 455 carries build/src/ to the three writers.
 def fig_pipeline():
-    f = Fig("pl", 990, 490,
+    f = Fig("pl", 990, 510,
             "The build: the manifest names the repositories; fetch-source "
             "mirrors each and extracts it at a SHA into build/src/; "
             "place-pages, release-notes and a child SBCL per repository "
             "write generated content; Hugo builds public/ from it and the "
             "hand-written pages and theme; highlight-site colours its Lisp "
-            "and Prolog in place; check-site reports what must be fixed.")
+            "and Prolog in place; check-site reports what must be fixed, "
+            "and in a strict build a file:// URL too.")
     # inputs
     f.box(20, 30, 170, 58, "site.sexp",
           ["repositories, refs, pages"], kind="note")
@@ -82,12 +83,13 @@ def fig_pipeline():
           kind="live")
     f.edge([(865, 380), (865, 404)], cls="soft")
     f.edge([(760, 446), (700, 446)])
-    f.box(240, 400, 190, 62, "check-site",
-          ["words, private repos,", "broken links and anchors"],
+    f.box(240, 400, 190, 78, "check-site",
+          ["words, private repos,", "broken links and anchors;",
+           "strict: file:// URLs"],
           kind="halt")
     f.edge([(480, 430), (430, 430)])
     f.edge([(190, 431), (240, 431)])
-    f.label(335, 480, "build.sh exits 0 only when it finds nothing",
+    f.label(335, 498, "build.sh exits 0 only when it finds nothing",
             anchor="middle")
     return f.svg()
 
@@ -105,7 +107,7 @@ def fig_guide():
             "runs parts 1 and 2 step by step and compares them with their "
             "expected output, and drives part 3's memory server with "
             "cl-mcp's client.  The pages show the same regions.")
-    f.box(20, 30, 160, 58, "site.sexp", ["refs, then tags"], kind="note")
+    f.box(20, 30, 160, 58, "site.sexp", ["release tags"], kind="note")
     f.box(20, 150, 160, 62, "pins.sh", ["git ls-remote:", "NAME URL SHA"],
           kind="live")
     f.edge([(100, 88), (100, 150)])
@@ -139,7 +141,65 @@ def fig_guide():
     return f.svg()
 
 
-FIGURES = [("pipeline", fig_pipeline), ("guide", fig_guide)]
+# ================================================================ FIG 3
+# Publishing.  Row 1 (y 26): what the steps read besides the tree --
+# build.json, which the strict build writes, and the destination.  Row
+# 2 (y 150): deploy.sh's five steps in a region x 20..980, 160 wide
+# with 30 gaps.  Row 3 (y 320): the web server, a host box x 520..980,
+# with Apache on the left so readers come in from outside it.
+def fig_publish():
+    f = Fig("pb", 1000, 450,
+            "Publishing: scripts/deploy.sh refuses a dirty tree, builds "
+            "strictly, refuses a ref that is not a tag, runs the guide's "
+            "check on the commits the build recorded, and only then copies "
+            "public/ over SSH into the directory the web server's alias "
+            "serves beside WordPress.")
+    f.cyl(420, 26, 350, 66, "build/data/build.json",
+          ["each repository's ref and SHA, as built"], kind="store")
+    f.box(800, 30, 160, 58, "$VGSITE_DEPLOY",
+          ["HOST:DIR/, kept outside", "this repository"], kind="note")
+    f.rect(20, 120, 960, 124, "rg", rx=8)
+    f.label(34, 138, "scripts/deploy.sh, in order, stopping at the first "
+            "failure")
+    f.box(40, 150, 160, 62, "a clean tree",
+          ["git status: publish", "only a commit"], kind="halt")
+    f.box(230, 150, 160, 62, "build.sh --strict",
+          ["the build above; a", "problem stops it"], kind="live")
+    f.box(420, 150, 160, 62, "every ref a tag",
+          ["git ls-remote --tags", "for each repository"], kind="halt")
+    f.box(610, 150, 160, 62, "check-guide.sh",
+          ["the guide, on the", "build's own commits"], kind="halt")
+    f.box(800, 150, 160, 62, "rsync",
+          ["deletions and renames", "held until the end"], kind="live")
+    for x in (200, 390, 580, 770):
+        f.edge([(x, 181), (x + 30, 181)])
+    f.edge([(310, 150), (310, 59), (420, 59)])
+    f.label(318, 52, "writes")
+    f.edge([(500, 92), (500, 150)])
+    f.edge([(690, 92), (690, 150)])
+    f.edge([(880, 88), (880, 150)], cls="soft")
+    # the web server
+    f.rect(520, 284, 460, 136, "hostbox", rx=6)
+    f.label(534, 302, "the web server for chatsubolabs.com")
+    f.box(540, 324, 180, 62, "Apache",
+          ["Alias /vivace-graph/ in", "the HTTPS vhost only"],
+          kind="live")
+    f.cyl(780, 320, 180, 70, "the site's files",
+          ["public/, copied; WordPress", "keeps its own docroot"],
+          kind="store")
+    f.edge([(880, 212), (880, 320)])
+    f.label(888, 270, "over SSH")
+    f.edge([(780, 355), (720, 355)])
+    f.label(750, 348, "files", anchor="middle")
+    f.box(300, 326, 170, 58, "readers",
+          ["browsers, over HTTPS"], kind="open")
+    f.edge([(470, 355), (540, 355)])
+    f.label(505, 348, "GET", anchor="middle")
+    return f.svg()
+
+
+FIGURES = [("pipeline", fig_pipeline), ("guide", fig_guide),
+           ("publish", fig_publish)]
 
 if __name__ == "__main__":
     write_figures(FIGURES, os.path.dirname(os.path.abspath(__file__)))

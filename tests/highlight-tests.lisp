@@ -214,3 +214,24 @@
     (is (string= fffd (highlight-lisp "&#9999999;")))
     (is (string= fffd (highlight-lisp "&#x110000;")))
     (is (string= fffd (highlight-lisp "&#xD800;")))))
+
+(test unknown-named-entities-survive-verbatim
+  (is (string= "(f a&nbsp;b)" (highlight-lisp "(f a&nbsp;b)")))
+  (is (string= "x &hellip; y" (highlight-lisp "x &hellip; y")))
+  (is (string= "a&amp;nbsp<span class=\"hl-c\">;b</span>"
+               (highlight-lisp "a&amp;nbsp;b"))))
+
+(test pipe-escaped-symbols-are-single-tokens
+  (is (string= "(foo |a;b| bar)" (highlight-lisp "(foo |a;b| bar)")))
+  (is (string= "(f <span class=\"hl-k\">:|a b|</span> <span class=\"hl-n\">1</span>)"
+               (highlight-lisp "(f :|a b| 1)")))
+  (is (string= "ab|c d|e x" (highlight-lisp "ab|c d|e x")))
+  (is (string= "x |a;b" (highlight-lisp "x |a;b"))))
+
+(test unchanged-block-counts-zero
+  (with-temp-dir (dir)
+    (write-hl-fixture-file
+     dir "index.html"
+     "<pre><code class=\"language-lisp\">(a b)</code></pre>")
+    (is (= 0 (highlight-site dir)))
+    (is (= 0 (highlight-site dir)))))

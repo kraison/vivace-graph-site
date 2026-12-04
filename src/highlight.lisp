@@ -2,10 +2,6 @@
 
 (in-package #:vgsite)
 
-(defparameter *html-entity-scanner*
-  (cl-ppcre:create-scanner
-   "&(?:(lt|gt|amp|quot|apos)|#([0-9]+)|#[xX]([0-9a-fA-F]+));"))
-
 (defparameter *number-token-scanner*
   (cl-ppcre:create-scanner
    (concatenate 'string
@@ -38,30 +34,6 @@ a surrogate or a code past Unicode, as a browser shows them."
                          #xFFFD
                          code))))
 
-(defun decode-html-entities (text)
-  "Decode standard and numeric HTML entities in TEXT in a single pass.
-Unknown named entities are left unchanged."
-  (cl-ppcre:regex-replace-all
-   *html-entity-scanner*
-   text
-   (lambda (target start end match-start match-end reg-starts reg-ends)
-     (declare (ignore start end match-start match-end))
-     (flet ((group (i)
-              (and (aref reg-starts i)
-                   (subseq target (aref reg-starts i) (aref reg-ends i)))))
-       (let ((named (group 0))
-             (dec (group 1))
-             (hex (group 2)))
-         (cond
-           (named
-            (cond ((string= named "lt") "<")
-                  ((string= named "gt") ">")
-                  ((string= named "amp") "&")
-                  ((string= named "quot") "\"")
-                  ((string= named "apos") "'")))
-           (dec (entity-string (parse-integer dec :radix 10)))
-           (hex (entity-string (parse-integer hex :radix 16)))))))))
-
 (defparameter *highlight-entity-scanner*
   (cl-ppcre:create-scanner
    (concatenate 'string
@@ -71,12 +43,14 @@ Unknown named entities are left unchanged."
 
 (defun decode-for-highlight (text)
   "Decode known HTML entities in TEXT, replacing unknown named entities
-with #\\Nul and returning (values decoded raw-entities) in order."
+with #\\Nul and returning (values decoded raw-entities) in order.  A raw
+NUL becomes U+FFFD first, as a browser shows it, so every #\\Nul left is
+an entity's place."
   (let ((raw '()))
     (values
      (cl-ppcre:regex-replace-all
       *highlight-entity-scanner*
-      text
+      (substitute (code-char #xFFFD) (code-char 0) text)
       (lambda (target start end match-start match-end reg-starts reg-ends)
         (declare (ignore start end))
         (flet ((group (i)
@@ -189,7 +163,7 @@ AFTER-OPEN is true when TOKEN immediately follows an opening parenthesis."
 
 (defun scan-symbol-token (code start len)
   "Return the index after a symbol token starting at START.
-Respects |...| multiple escapes; an unclosed | runs to LEN."
+Respects \\ single and |...| multiple escapes; an unclosed | runs to LEN."
   (let ((i start)
         (in-pipe nil))
     (loop while (< i len) do
@@ -203,6 +177,8 @@ Respects |...| multiple escapes; an unclosed | runs to LEN."
               (setf in-pipe nil)
               (incf i))
              (t (incf i))))
+          ((char= ch #\\)
+           (incf i (if (< (1+ i) len) 2 1)))
           ((char= ch #\|)
            (setf in-pipe t)
            (incf i))

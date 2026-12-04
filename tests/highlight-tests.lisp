@@ -223,7 +223,9 @@
 
 (test pipe-escaped-symbols-are-single-tokens
   (is (string= "(foo |a;b| bar)" (highlight-lisp "(foo |a;b| bar)")))
-  (is (string= "(f <span class=\"hl-k\">:|a b|</span> <span class=\"hl-n\">1</span>)"
+  (is (string= (concatenate 'string
+                            "(f <span class=\"hl-k\">:|a b|</span> "
+                            "<span class=\"hl-n\">1</span>)")
                (highlight-lisp "(f :|a b| 1)")))
   (is (string= "ab|c d|e x" (highlight-lisp "ab|c d|e x")))
   (is (string= "x |a;b" (highlight-lisp "x |a;b"))))
@@ -235,3 +237,18 @@
      "<pre><code class=\"language-lisp\">(a b)</code></pre>")
     (is (= 0 (highlight-site dir)))
     (is (= 0 (highlight-site dir)))))
+
+(test backslash-escapes-the-next-character
+  ;; Outside |...| too, the reader takes the character after \ as part
+  ;; of the symbol (#5).
+  (is (string= "(f a\\;b c)" (highlight-lisp "(f a\\;b c)")))
+  (is (string= "a\\|b c" (highlight-lisp "a\\|b c"))))
+
+(test raw-nul-is-a-replacement-character
+  ;; A browser shows a raw NUL in text as U+FFFD, as &#0; already is;
+  ;; it must not be taken for an unknown entity's place (#5).
+  (let ((nul (string (code-char 0)))
+        (fffd (string (code-char #xFFFD))))
+    (is (string= (concatenate 'string "a" fffd "b &nbsp; c")
+                 (highlight-lisp
+                  (concatenate 'string "a" nul "b &nbsp; c"))))))

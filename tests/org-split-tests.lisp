@@ -63,10 +63,15 @@ Preface line.~%~%~
     (is (equal text (fourth (first entries))))))
 
 (test subtree-promoted
-  (let* ((entries (split-org (format nil "** Chapter~%*** Sub~%Text.~%")))
+  ;; A chapter's sections become top-level headings, which Hugo's Org
+  ;; renderer draws as h2 under the page's h1 (#5).
+  (let* ((entries (split-org (format nil "** Chapter~%*** Sub~%Text.~%~
+                                          **** Deeper~%More.~%")))
          (body (fourth (first entries))))
-    (is (eql 0 (search "** Sub" body)))
-    (is (null (search "*** Sub" body)))))
+    (is (eql 0 (search "* Sub" body)))
+    (is (null (search "** Sub" body)))
+    (is (search (format nil "~%** Deeper") body))
+    (is (null (search "*** Deeper" body)))))
 
 (test no-dangling-drawers
   ;; A chapter's and a part's headings leave the page; their drawers,
@@ -77,7 +82,7 @@ Preface line.~%~%~
          (body (fourth (first entries))))
     (is (null (search ":CUSTOM_ID: part-i" body)))
     (is (null (search ":CUSTOM_ID: chapter-1" body)))
-    (is (search (format nil "** Sub~%:PROPERTIES:~%:CUSTOM_ID: sub")
+    (is (search (format nil "~%* Sub~%:PROPERTIES:~%:CUSTOM_ID: sub")
                 body))
     (is (search "Intro." body))))
 

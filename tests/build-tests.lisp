@@ -308,6 +308,18 @@ up to its closing tag of the same name; \"\" when there is none."
       ;; The loop's rule goes through the highlighter.
       (is (search "(<span class=\"hl-d\">&lt;-</span>" home)))))
 
+(test home-does-has-a-heading
+  ;; The block's h3s need an h2 of their own, or they read as part of
+  ;; the loop (#5).  It is hidden, so the look is unchanged.
+  (with-build-fixture (root alpha beta cache)
+    (vgsite:build :root root :cache cache :words nil)
+    (is (cl-ppcre:scan
+         (concatenate 'string
+                      "<section class=\"does\" aria-labelledby=\"does-title\">"
+                      "\\s*<h2 id=\"does-title\" class=\"visually-hidden\">"
+                      "What the engine does</h2>")
+         (public-text root "index.html")))))
+
 (test home-lists-libraries
   (with-build-fixture (root alpha beta cache)
     (vgsite:build :root root :cache cache :words nil)
@@ -433,6 +445,17 @@ up to its closing tag of the same name; \"\" when there is none."
     ;; Each library's packages under its name (#5).
     (is (cl-ppcre:scan "<h2[^>]*>alpha</h2>\\s*<dl class=\"packages\">"
                        (public-text root "api/index.html")))))
+
+(test page-has-inline-contents-under-its-title
+  ;; Below the width where the margin box hides, a collapsed list under
+  ;; the title takes its place; site.js fills and shows it (#5).
+  (with-build-fixture (root alpha beta cache :manual t)
+    (vgsite:build :root root :cache cache :words nil)
+    (is (cl-ppcre:scan
+         (concatenate 'string
+                      "(?s)<h1>[^<]*</h1>\\s*<nav class=\"toc-inline\" "
+                      "aria-label=\"On this page\" data-toc-inline hidden>")
+         (chapter-2 root)))))
 
 (test api-page-has-a-filter-not-contents
   (with-build-fixture (root alpha beta cache)

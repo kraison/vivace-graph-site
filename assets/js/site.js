@@ -87,10 +87,12 @@
     });
   }
 
-  // "On this page": the article's top two heading levels that have ids.
-  // A page with fewer than two such headings gets no box.
+  // "On this page": the article's top two heading levels that have ids,
+  // in the margin box and, for narrow screens, in a collapsed list under
+  // the title (CSS shows one).  Fewer than two such headings, neither.
   function contents() {
     var box = document.querySelector("[data-toc]");
+    var inline = document.querySelector("[data-toc-inline]");
     var article = document.querySelector(".docs article");
     if (!box || !article) return;
     var found = article.querySelectorAll("h2[id], h3[id], h4[id]");
@@ -100,17 +102,29 @@
       return level(h) <= top + 1;
     });
     if (heads.length < 2) return;
+    function links(into) {
+      heads.forEach(function (h) {
+        var a = document.createElement("a");
+        a.href = "#" + h.id;
+        a.textContent = h.textContent;
+        if (level(h) > top) a.className = "sub";
+        into.appendChild(a);
+      });
+    }
     var title = document.createElement("h2");
     title.textContent = "On this page";
     box.appendChild(title);
-    heads.forEach(function (h) {
-      var a = document.createElement("a");
-      a.href = "#" + h.id;
-      a.textContent = h.textContent;
-      if (level(h) > top) a.className = "sub";
-      box.appendChild(a);
-    });
+    links(box);
     box.hidden = false;
+    if (inline) {
+      var details = document.createElement("details");
+      var summary = document.createElement("summary");
+      summary.textContent = "On this page";
+      details.appendChild(summary);
+      links(details);
+      inline.appendChild(details);
+      inline.hidden = false;
+    }
   }
 
   function level(heading) { return Number(heading.tagName.charAt(1)); }

@@ -1,4 +1,7 @@
-<section class="does" aria-label="What the engine does">
+{{- /* The h2 is hidden: the block's look is mockup E's, but its h3s
+       need a heading of their own above them (#5). */}}
+<section class="does" aria-labelledby="does-title">
+  <h2 id="does-title" class="visually-hidden">What the engine does</h2>
   {{- range . }}
   <div>
     <h3>{{ .title }}</h3>

@@ -43,11 +43,12 @@ LINE is not a heading.  Leading and trailing whitespace is trimmed."
                    (subseq line (1+ level))))))
 
 
-(defun promote-heading (line)
-  "Remove one asterisk from heading LINE, leaving a non-heading alone."
+(defun promote-heading (line &optional (by 1))
+  "Remove BY asterisks from heading LINE, keeping at least one; leave a
+non-heading alone."
   (let ((level (heading-level line)))
     (if (and level (> level 1))
-        (subseq line 1)
+        (subseq line (min by (1- level)))
         line)))
 
 (defun slugify (text)
@@ -227,9 +228,11 @@ weights 1, 2 and so on."
                          :lines nil))
              (setf part-content nil
                    skip :after-heading))
+            ;; A chapter's sections become level 1, which Hugo draws as
+            ;; h2 under the page's h1 (#5).
             (chapter
              (push (if (and level (> level 2))
-                       (promote-heading line)
+                       (promote-heading line 2)
                        line)
                    (getf chapter :lines)))
             (part

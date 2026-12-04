@@ -33,12 +33,13 @@ in one commit on main.  Returns its file:// URL."
              (uiop:native-namestring root))))))
 
 (defun write-build-root (root alpha-url beta-url
-                         &key broken pages manual files)
+                         &key broken pages manual folders files)
   "Lay out a site at ROOT: this checkout's hugo.toml and theme, a home
 page, PAGES (an alist of content path and text), and a manifest naming
 ALPHA-URL and BETA-URL.  With BROKEN, the home page links to a page that
-does not exist; with MANUAL, alpha's manual is split into docs/manual/.
-FILES is an alist of root-relative path and text, written last."
+does not exist; with MANUAL, alpha's manual is split into docs/manual/;
+with FOLDERS, alpha's tutorials/ and how-to/ globs are listed, in that
+order.  FILES is an alist of root-relative path and text, written last."
   (ensure-directories-exist root)
   (uiop:copy-file (asdf:system-relative-pathname :vgsite "hugo.toml")
                   (merge-pathnames "hugo.toml" root))
@@ -69,9 +70,18 @@ FILES is an alist of root-relative path and text, written last."
           :pages ((\"README.md\" :section \"libraries/beta\"
                                  :slug \"_index\" :title \"beta\")))))"
            alpha-url
-           (and manual
-                (concatenate 'string "(\"docs/manual.org\" :section \"docs\""
-                             " :slug \"manual\" :split :chapters)"))
+           (format nil "~@[~A~]~@[ ~A~]"
+                   (and manual
+                        (concatenate 'string
+                                     "(\"docs/manual.org\" :section \"docs\""
+                                     " :slug \"manual\" :split :chapters)"))
+                   (and folders
+                        (concatenate
+                         'string
+                         "(\"docs/tutorials/*.md\""
+                         " :section \"libraries/alpha/tutorials\")"
+                         " (\"docs/how-to/*.md\""
+                         " :section \"libraries/alpha/how-to\")")))
            beta-url)))
 
 (defparameter *fixture-manual*
@@ -83,11 +93,11 @@ FILES is an alist of root-relative path and text, written last."
   "Alpha's manual: two parts, three chapters, by Ada Writer.")
 
 (defmacro with-build-fixture ((root alpha beta cache
-                               &key broken pages manual files)
+                               &key broken pages manual folders files)
                               &body body)
   "Bind ROOT to a site root over two fixture repositories, whose
 directories are ALPHA and BETA, and CACHE to an empty fetch cache.
-BROKEN, PAGES, MANUAL and FILES are passed to WRITE-BUILD-ROOT."
+BROKEN, PAGES, MANUAL, FOLDERS and FILES are passed to WRITE-BUILD-ROOT."
   (let ((tmp (gensym "TMP")))
     `(with-temp-dir (,tmp)
        (let* ((,root (merge-pathnames "site/" ,tmp))
@@ -101,6 +111,8 @@ BROKEN, PAGES, MANUAL and FILES are passed to WRITE-BUILD-ROOT."
            `(("README.md" . ,(format nil "# alpha~%~%Read [a](docs/a.md).~%"))
              ("docs/a.md" . ,(format nil "# A~%~%Back to [b](../README.md).~%"))
              ("docs/manual.org" . ,*fixture-manual*)
+             ("docs/tutorials/first.md" . ,(format nil "# First~%~%One.~%"))
+             ("docs/how-to/fix.md" . ,(format nil "# Fix~%~%Two.~%"))
              ("CHANGELOG.md"
               . ,(format nil "# Changelog~%~%## [Unreleased]~%~%- New.~%"))
              ;; A system for the API reference's child image to load.
@@ -115,7 +127,8 @@ BROKEN, PAGES, MANUAL and FILES are passed to WRITE-BUILD-ROOT."
           (init-build-repo
            ,beta
            `(("README.md" . ,(format nil "# beta~%~%Hello.~%"))))
-          :broken ,broken :pages ,pages :manual ,manual :files ,files)
+          :broken ,broken :pages ,pages :manual ,manual
+          :folders ,folders :files ,files)
          ,@body))))
 
 (defun public-file (root path)
@@ -341,6 +354,14 @@ up to its closing tag of the same name; \"\" when there is none."
       (is (search "/vivace-graph/docs/manual/chapter-1-hello/" links))
       (is (search "/vivace-graph/docs/manual/chapter-3-again/" links)))))
 
+(test manual-front-page-links-next
+  ;; A section's front page leads on to its first page (#5).
+  (with-build-fixture (root alpha beta cache :manual t)
+    (vgsite:build :root root :cache cache :words nil)
+    (let ((links (html-section (public-text root "docs/manual/index.html")
+                               "prevnext")))
+      (is (search "/vivace-graph/docs/manual/chapter-1-hello/" links)))))
+
 (test source-links-to-github
   (with-build-fixture (root alpha beta cache :manual t)
     (vgsite:build :root root :cache cache :words nil)
@@ -360,6 +381,17 @@ up to its closing tag of the same name; \"\" when there is none."
                 (html-section (chapter-2 root) "source")))))
 
 ;;; Search (theme plan, Task 5).
+
+(test library-folders-keep-manifest-order
+  ;; tutorials/ is listed before how-to/, so it reads first, though
+  ;; how-to sorts first alphabetically (#5).
+  (with-build-fixture (root alpha beta cache :folders t)
+    (vgsite:build :root root :cache cache :words nil)
+    (let* ((html (public-text root "libraries/alpha/index.html"))
+           (first (search "/vivace-graph/libraries/alpha/tutorials/first/"
+                          html))
+           (fix (search "/vivace-graph/libraries/alpha/how-to/fix/" html)))
+      (is (and first fix (< first fix))))))
 
 (defun built-page-urls (root)
   "The URL of every page under ROOT's public/, from its index.html files."
@@ -397,7 +429,10 @@ up to its closing tag of the same name; \"\" when there is none."
                               "packages")))
       (is (search "/vivace-graph/api/alpha-sample/" list))
       (is (cl-ppcre:scan "1 of 1 exported symbols? ha(?:s|ve) a docstring"
-                         list)))))
+                         list)))
+    ;; Each library's packages under its name (#5).
+    (is (cl-ppcre:scan "<h2[^>]*>alpha</h2>\\s*<dl class=\"packages\">"
+                       (public-text root "api/index.html")))))
 
 (test api-page-has-a-filter-not-contents
   (with-build-fixture (root alpha beta cache)

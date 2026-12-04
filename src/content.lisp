@@ -423,27 +423,42 @@ pattern whose file is absent signals an error."
       (error "source file ~S does not exist under ~A" pattern src-root))
     matches))
 
+(defun glob-weight (spec-index file-index)
+  "The weight of the FILE-INDEXth match of the SPEC-INDEXth page spec, a
+glob with no weight of its own: after any page weighted by hand, in
+manifest order, then file order (#5)."
+  (+ 10000 (* 1000 spec-index) file-index))
+
 (defun expand-page-specs (src-root specs)
   "Expand globs in SPECS against SRC-ROOT into concrete PAGE-SPEC values.
 Returns a list of PAGE-SPECs in order; when two specs name the same source
-file, the first spec wins."
+file, the first spec wins.  A glob's files without a weight get
+GLOB-WEIGHTs, so its folder sorts where the manifest lists it."
   (let ((seen (make-hash-table :test 'equal))
         (out '()))
-    (dolist (spec specs (nreverse out))
-      (let ((src (page-spec-source spec)))
-        (dolist (rel (expand-repo-pattern src-root src :must-exist t))
-          (unless (gethash rel seen)
-            (setf (gethash rel seen) t)
-            (push (make-page-spec
-                   :source rel
-                   :section (page-spec-section spec)
-                   :slug (or (page-spec-slug spec)
-                             (pathname-name
-                              (uiop:parse-unix-namestring rel)))
-                   :title (page-spec-title spec)
-                   :weight (page-spec-weight spec)
-                   :split (page-spec-split spec))
-                  out)))))))
+    (loop for spec in specs
+          for spec-index from 0
+          for src = (page-spec-source spec)
+          for globp = (some #'wildcard-segment-p (split-unix-segments src))
+          do (loop for rel in (expand-repo-pattern src-root src
+                                                   :must-exist t)
+                   for file-index from 0
+                   unless (gethash rel seen)
+                     do (setf (gethash rel seen) t)
+                        (push (make-page-spec
+                               :source rel
+                               :section (page-spec-section spec)
+                               :slug (or (page-spec-slug spec)
+                                         (pathname-name
+                                          (uiop:parse-unix-namestring rel)))
+                               :title (page-spec-title spec)
+                               :weight (or (page-spec-weight spec)
+                                           (and globp
+                                                (glob-weight spec-index
+                                                             file-index)))
+                               :split (page-spec-split spec))
+                              out)))
+    (nreverse out)))
 
 (defun expand-asset-paths (src-root patterns)
   "Expand asset PATTERNS against SRC-ROOT into unique repo-relative paths.

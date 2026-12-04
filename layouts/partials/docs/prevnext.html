@@ -1,4 +1,5 @@
-{{- /* Neighbours in the sidebar's order, for regular pages. */ -}}
+{{- /* Neighbours in the sidebar's order, for regular pages; a section's
+       front page leads on to its first child by weight (#5). */ -}}
 {{- if not .IsSection }}
   {{- $order := partial "docs/order.html" .CurrentSection }}
   {{- $at := -1 }}
@@ -16,5 +17,13 @@
       {{- end }}
     {{- end }}
 </nav>
+  {{- end }}
+{{- else }}
+  {{- with .Pages.ByWeight }}
+    {{- with index . 0 }}
+<nav class="prevnext" aria-label="Previous and next">
+  <a class="next" href="{{ .RelPermalink }}">Next: {{ .LinkTitle }}</a>
+</nav>
+    {{- end }}
   {{- end }}
 {{- end }}

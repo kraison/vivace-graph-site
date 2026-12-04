@@ -114,9 +114,13 @@ warning; STRICT makes that a problem."
                  (repo-name repo) sha
                  (make-resolver site repo sha changelog published)
                  :source changelog)))
+    ;; Weights 100 apart in manifest order keep each library's packages
+    ;; together in the API index and the sidebar (#5).
     (loop for (repo) in shas
+          for index from 0
           when (repo-api repo)
-            do (generate-api repo src-root (merge-pathnames "api/" content)))
+            do (generate-api repo src-root (merge-pathnames "api/" content)
+                             :first-weight (1+ (* 100 index))))
     (write-build-info (merge-pathnames "build-info.sexp" build-dir) shas)
     (write-build-json (merge-pathnames "build.json" data) shas)
     (clean-directory public)

@@ -110,6 +110,19 @@
       ;; A # in the middle of a line is left alone.
       (is (null (search "\\#z" page))))))
 
+(test page-front-matter-names-the-library
+  ;; Titles are lower case everywhere, and weights start where the build
+  ;; says, so each library's packages sort together (#5).
+  (let ((out (make-apiref-temp-dir)))
+    (unwind-protect
+         (let* ((files (generate-api (make-apiref-repo) (fixtures-root) out
+                                     :first-weight 201))
+                (page (uiop:read-file-string (first files))))
+           (is (search "title: \"apiref-sample\"" page))
+           (is (search "weight: 201" page))
+           (is (search "library: \"apiref-sample\"" page)))
+      (delete-temp-dir out))))
+
 (test child-failure-signals
   (let ((out (make-apiref-temp-dir)))
     (unwind-protect

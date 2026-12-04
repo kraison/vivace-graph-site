@@ -247,6 +247,32 @@ pathname.  REL-PATH must be a relative Unix path string."
         (is (search "[later](/site/libraries/lib/zeta/#s)" index-text))
         (is (search "![d](/site/src/lib/docs/img/a.svg)" index-text))))))
 
+(test glob-pages-are-weighted-in-manifest-order
+  ;; A glob entry with no weight gives its files weights in manifest
+  ;; order, then file order, so a library's folders read tutorials
+  ;; before how-to, as listed, not alphabetically (#5).
+  (with-temp-dir (src)
+    (dolist (path '("README.md" "docs/z/b.md" "docs/z/a.md" "docs/h/c.md"))
+      (write-tree-file src path (format nil "# T~%")))
+    (let ((pages (vgsite::expand-page-specs
+                  src
+                  (list (vgsite::make-page-spec
+                         :source "README.md" :section "libraries/lib"
+                         :slug "_index" :title "lib")
+                        (vgsite::make-page-spec
+                         :source "docs/z/*.md"
+                         :section "libraries/lib/z")
+                        (vgsite::make-page-spec
+                         :source "docs/h/*.md"
+                         :section "libraries/lib/h")))))
+      (flet ((weight (source)
+               (vgsite::page-spec-weight
+                (find source pages :key #'vgsite::page-spec-source
+                                   :test #'string=))))
+        (is (null (weight "README.md")))
+        (is (< (weight "docs/z/a.md") (weight "docs/z/b.md")
+               (weight "docs/h/c.md")))))))
+
 (defparameter *two-chapter-manual*
   (format nil "#+TITLE: Old~%Preface.~%* Part I~%** Chapter 1: One~%~
                Body one.~%*** Detail~%More.~%** Chapter 2: Two~%~

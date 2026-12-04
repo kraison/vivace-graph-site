@@ -13,6 +13,11 @@ Notable changes to the site and its build. Format follows
   with a local home folder, in the Try it clone commands; only a build
   from the manifest's own URLs is published.
 
+### Changed
+
+- **The engine is pinned to its release** (#4): the manifest builds
+  vivace-graph at `v5.2.0` rather than `experiment`.
+
 - **The dropped-HTML check** (#3): `check-site` reports a page where
   Markdown dropped text it read as an HTML tag, such as `<goal>` in
   prose, which it does silently. It found one in the engine's own

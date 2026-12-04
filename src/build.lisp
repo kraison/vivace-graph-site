@@ -28,12 +28,14 @@ directory pathname."
   (merge-pathnames (format nil "~A/" (repo-name repo)) src-root))
 
 (defun run-hugo (root public)
-  "Run Hugo on the site at ROOT into PUBLIC.  Signals BUILD-ERROR with
-Hugo's last lines if it exits non-zero."
+  "Run Hugo on the site at ROOT into PUBLIC, always as production, so an
+exported HUGO_ENVIRONMENT cannot publish config/development/.  Signals
+BUILD-ERROR with Hugo's last lines if it exits non-zero."
   (multiple-value-bind (out err code)
       (uiop:run-program (list "hugo" "--source" (uiop:native-namestring root)
                               "--destination"
-                              (uiop:native-namestring public))
+                              (uiop:native-namestring public)
+                              "--environment" "production")
                         :output :string :error-output :string
                         :ignore-error-status t)
     (unless (zerop code)

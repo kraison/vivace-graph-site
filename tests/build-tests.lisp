@@ -223,6 +223,24 @@ BROKEN, PAGES, MANUAL and FILES are passed to WRITE-BUILD-ROOT."
                 (public-text root "index.html")))
     (is (null (directory (merge-pathnames "public/**/*.ttf" root))))))
 
+(test build-ignores-an-exported-hugo-environment
+  ;; HUGO_ENVIRONMENT=development in the shell must not publish the
+  ;; preview's copy of the font (config/development/; #5).
+  (with-build-fixture (root alpha beta cache
+                       :files '(("config/development/hugo.toml"
+                                 . "[params]
+  wordmarkFont = \"dev-fonts/NEUROPOL.ttf\"
+")))
+    (let ((saved (uiop:getenv "HUGO_ENVIRONMENT")))
+      (unwind-protect
+           (progn
+             (setf (uiop:getenv "HUGO_ENVIRONMENT") "development")
+             (vgsite:build :root root :cache cache :words nil))
+        (setf (uiop:getenv "HUGO_ENVIRONMENT") (or saved ""))))
+    (let ((home (public-text root "index.html")))
+      (is (search "/wp-content/uploads/fonts/NEUROPOL.ttf" home))
+      (is (null (search "dev-fonts" home))))))
+
 (defparameter *try-page*
   (format nil "---~%title: \"Try it\"~%---~%")
   "A Try it page's front matter, for the nav tests.")
@@ -405,7 +423,9 @@ up to its closing tag of the same name; \"\" when there is none."
                    'string "\"title\":\"First steps\","
                    "\"url\":\"/vivace-graph/docs/manual/chapter-1-hello/"
                    "#first-steps\"")
-                  index)))))
+                  index))
+      ;; An empty text is left out, not written (#5).
+      (is (null (search "\"text\":\"\"" index))))))
 
 ;;; The guide's shortcodes (written-pages plan, Tasks 1 and 2).
 

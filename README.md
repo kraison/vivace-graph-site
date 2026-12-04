@@ -27,11 +27,13 @@ here.
 ## Building
 
     scripts/build.sh            # build into public/ and check it
-    scripts/build.sh --strict   # a missing word list is a problem too
+    scripts/build.sh --strict   # a missing word list is a problem too,
+                                # and so is a file:// URL in a page
 
-The build exits 0 only when its checks find nothing. A problem in a
-published page, such as a broken link or a private name, is fixed in
-the repository the page comes from, never here.
+The build exits 0 only when its checks find nothing. Publish only a
+strict build. A problem in a published page, such as a broken link or
+a private name, is fixed in the repository the page comes from, never
+here.
 
 `$VGSITE_WORDS` names the word lists the check reads, colon-separated.
 They are kept outside this repository: a `.tsv` contributes its first

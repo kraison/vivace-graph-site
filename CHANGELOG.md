@@ -7,6 +7,12 @@ Notable changes to the site and its build. Format follows
 
 ### Added
 
+- **The local file URL check** (#4): a strict build refuses a page or
+  the search index that contains `file://`. A build from a
+  local-source manifest, made to test unpushed fixes, puts such URLs,
+  with a local home folder, in the Try it clone commands; only a build
+  from the manifest's own URLs is published.
+
 - **The dropped-HTML check** (#3): `check-site` reports a page where
   Markdown dropped text it read as an HTML tag, such as `<goal>` in
   prose, which it does silently. It found one in the engine's own

@@ -6,8 +6,30 @@
   var root = document.documentElement;
   var systemDark = window.matchMedia("(prefers-color-scheme: dark)");
 
+  // The key is prefixed: the origin is shared with WordPress (#5).
   function store(theme) {
-    try { localStorage.setItem("theme", theme); } catch (e) { /* private */ }
+    try {
+      localStorage.setItem("vg-theme", theme);
+    } catch (e) { /* private browsing */ }
+  }
+
+  // Safari 13 and older have only addListener on a MediaQueryList.
+  function onChange(query, handler) {
+    if (query.addEventListener) query.addEventListener("change", handler);
+    else if (query.addListener) query.addListener(handler);
+  }
+
+  // One polite live region, so a Copy's result is read out.
+  var status = null;
+  function announce(text) {
+    if (!status) {
+      status = document.createElement("div");
+      status.className = "visually-hidden";
+      status.setAttribute("aria-live", "polite");
+      document.body.appendChild(status);
+    }
+    status.textContent = "";
+    setTimeout(function () { status.textContent = text; }, 50);
   }
 
   // The theme in force: a stored choice, else the system's.
@@ -29,7 +51,7 @@
       store(next);
       label();
     });
-    systemDark.addEventListener("change", label);
+    onChange(systemDark, label);
     label();
     button.hidden = false;
   }
@@ -49,10 +71,16 @@
       button.type = "button";
       button.className = "copy";
       button.textContent = "Copy";
+      function show(text) {
+        button.textContent = text;
+        announce(text);
+        setTimeout(function () { button.textContent = "Copy"; }, 1500);
+      }
       button.addEventListener("click", function () {
         navigator.clipboard.writeText(pre.textContent).then(function () {
-          button.textContent = "Copied";
-          setTimeout(function () { button.textContent = "Copy"; }, 1500);
+          show("Copied");
+        }, function () {
+          show("Copy failed");
         });
       });
       box.insertBefore(button, pre);
@@ -115,7 +143,7 @@
       var inText = [];
       pages.forEach(function (page) {
         var title = page.title.toLowerCase();
-        var all = title + " " + page.text.toLowerCase();
+        var all = title + " " + (page.text || "").toLowerCase();
         function has(text) {
           return words.every(function (w) { return text.indexOf(w) >= 0; });
         }

@@ -132,6 +132,10 @@ the build resolved (`--here` runs it without a container). Then
 outside this repository, beside the word lists. rsync 3 is needed for
 `--delay-updates`; macOS's own `openrsync` lacks it.
 
+Deploys run on one build host, not a laptop. Its wrapper sets both
+variables, and the private infra repository's notes say which host it is
+and how to run it.
+
 ## Adding a repository
 
 Add an entry to `site.sexp`'s `:repos`: its `:name`, `:url` and `:ref`,

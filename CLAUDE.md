@@ -26,6 +26,9 @@ build's plan is `docs/superpowers/plans/2026-12-03-site-build.md`.
   checkout first on ASDF's registry.
 - **Hugo 0.171 or later.** Its security policy must allow `text/org`
   content, which `hugo.toml` sets.
+- **Deploy from the build host, never a laptop** (Kevin, 2026-12-05):
+  its wrapper and how to run it are in the private infra repository's
+  notes for the web server. A laptop deploy stalled on a sick disk.
 - **The site's own pages follow `docs/voice.md`** (Kevin's rules,
   2026-12-05): problem first, short active sentences, no buzzwords,
   and a bracketed placeholder instead of an unproven claim.

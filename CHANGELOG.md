@@ -9,8 +9,10 @@ Notable changes to the site and its build. Format follows
 
 - **The site's own pages in a plainer voice** (#7): the home page,
   Concepts, Try it and the section intros lead with the problem, in
-  short active sentences, by the rules in `docs/voice.md`. Three
-  bracketed placeholders mark where a number is still needed.
+  short active sentences, by the rules in `docs/voice.md`. The home
+  heading is "A graph database that shows its work". Concepts quotes
+  three numbers from the engine's own benchmarks at 5.2.0: commit
+  throughput, index lookup time, and a forward rule's delay.
 
 ### Fixed
 

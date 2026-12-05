@@ -2,7 +2,7 @@
 # of vivace-graph-site#3 may change the words; the layouts read this
 # shape.  Inline text is Markdown.
 
-title = "An expert system with a graph database inside"
+title = "A graph database that shows its work"
 intro = [
   """Most databases store facts and leave the reasoning to your code. \
   VivaceGraph does both. It is a graph database with a Prolog engine \

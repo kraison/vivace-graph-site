@@ -5,6 +5,13 @@ Notable changes to the site and its build. Format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **The site's own pages in a plainer voice** (#7): the home page,
+  Concepts, Try it and the section intros lead with the problem, in
+  short active sentences, by the rules in `docs/voice.md`. Three
+  bracketed placeholders mark where a number is still needed.
+
 ### Fixed
 
 - **The theme review's minor findings** (#5):

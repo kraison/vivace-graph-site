@@ -1,4 +1,4 @@
 ---
 title: "VivaceGraph"
-description: "A graph database, a Prolog engine and a production system in one Common Lisp library."
+description: "A Common Lisp graph database with a Prolog engine and a rule system built in."
 ---

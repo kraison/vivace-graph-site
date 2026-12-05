@@ -26,6 +26,9 @@ build's plan is `docs/superpowers/plans/2026-12-03-site-build.md`.
   checkout first on ASDF's registry.
 - **Hugo 0.171 or later.** Its security policy must allow `text/org`
   content, which `hugo.toml` sets.
+- **The site's own pages follow `docs/voice.md`** (Kevin's rules,
+  2026-12-05): problem first, short active sentences, no buzzwords,
+  and a bracketed placeholder instead of an unproven claim.
 - **Lisp:** spaces only, never tabs, and 80 columns at most.
 - **All tests share one package, `vgsite-tests`,** so a helper `defun`
   or test with a name another file already uses silently replaces the

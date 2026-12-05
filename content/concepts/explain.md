@@ -4,52 +4,49 @@ description: "What a VivaceGraph conclusion keeps of how it was reached: the rul
 weight: 3
 ---
 
-A conclusion a rule reaches is stored as a claim like any other, and it
-keeps how it was reached.
+When a system says a pump is at risk, the next question is why.
+VivaceGraph stores the answer with the conclusion. A rule's conclusion
+is a claim like any other, plus a record of how it was reached.
 
 ## What a conclusion keeps
 
-- **Its source is the rule.** A conclusion's producer names the rule
-  that drew it, and it carries the rule's version, so a conclusion
-  drawn by an old version of a rule can be told from one drawn by the
-  current version.
-- **One record for each fact it rests on.** Pump-7 is at risk because
-  pump-7 stands in field-3 and field-3 is flooded: two records, each
-  linking the conclusion to one of those facts. A record names the
-  fact by what it says, not by where it is stored, so the link survives
-  the fact being withdrawn and stated again. When the fact came from
-  another store, the record names that store too.
-- **The facts keep their own sources.** Each fact the conclusion rests
-  on still says who stated it and how they knew: the survey team
-  observed the pump in the field, and a sensor observed the flood.
+- **The rule that drew it, and the rule's version.** The conclusion's
+  source is the rule. The version tells a conclusion from an old rule
+  apart from one drawn by the current rule.
+- **A link to each fact it used.** Pump-7 is at risk because it stands
+  in field-3 and field-3 is flooded: two links. A link names the fact
+  by what it says, not by where it is stored, so it survives the fact
+  being withdrawn and stated again. A fact from another store names
+  that store as well.
+- **The facts' own sources.** Each fact still says who stated it and
+  how they knew. The survey team saw the pump in the field. A sensor
+  measured the flood.
 
-So the question "why is pump-7 at risk?" has an answer that goes all
-the way down: this rule, version 1, from these two facts, observed by
-these two sources. The opposite question works too: which conclusions
-rest on this fact?
+So "why is pump-7 at risk?" has an answer all the way down: rule
+at-risk, version 1, from these two facts, observed by these two
+sources. It works backward too: which conclusions rest on this fact?
 
-A condition that a rule requires to be absent, "and no repair is
-recorded", is not a fact the conclusion rests on, and has no record.
+A condition the rule needs to be absent, "and no repair is recorded",
+is not a fact the conclusion used, so it gets no link.
 
 ## When a fact is withdrawn
 
-Nothing a rule concluded is deleted. When a conclusion is no longer
-supported it is withdrawn, together with its records, and both stay
-readable as what was believed; if it becomes supported again, it is
-reopened.
+Nothing a rule concluded is ever deleted. A conclusion that loses its
+support is withdrawn, links and all, and both stay readable as what
+was once believed. If the support comes back, the conclusion reopens.
 
-Whether a withdrawn fact withdraws the conclusions resting on it is the
-rule's to say: a rule that asks for its facts to be current loses its
-conclusion when one of them is withdrawn. A store that runs its rules
-forward does this as the withdrawal commits; otherwise it happens at
-the next run.
+Whether a withdrawn fact takes its conclusions with it is the rule's
+call. A rule that requires its facts to be current loses its
+conclusion when one of them goes. A store that runs its rules forward
+does this as the withdrawal commits. Otherwise it happens at the next
+run.
 
 ## When a rule turns out wrong
 
-A rule that was wrong, perhaps one a language model proposed and a
-review rejected, can be retired. In one transaction the rule is
-disabled and everything it concluded is withdrawn. Reading the store as
-it was before the retirement still shows what the rule had concluded.
+Retire it. Say a language model proposed the rule and a review later
+rejected it. One transaction disables the rule and withdraws
+everything it concluded. Reading the store as it was before the
+retirement still shows what the rule had concluded.
 
 ## Read more
 

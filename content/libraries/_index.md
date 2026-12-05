@@ -3,4 +3,4 @@ title: "Libraries"
 weight: 20
 ---
 
-The libraries around VivaceGraph.
+Libraries VivaceGraph uses, and libraries built on it or beside it.

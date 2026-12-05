@@ -2,19 +2,22 @@
 # of vivace-graph-site#3 may change the words; the layouts read this
 # shape.  Inline text is Markdown.
 
-title = "An expert system with a graph database inside"
+title = "A graph database that shows its work"
 intro = [
-  """VivaceGraph is a graph database, a Prolog engine and a production \
-  system in one Common Lisp library. It reasons backward and forward \
-  over facts that carry their sources, acts on what it derives, and \
-  keeps the reason for every fact it derives.""",
-  """Give it to a language model as a memory, or as the symbolic half \
-  that checks the model's logic and runs it.""",
+  """Most databases store facts and leave the reasoning to your code. \
+  VivaceGraph does both. It is a graph database with a Prolog engine \
+  and a rule system built in, in one Common Lisp library.""",
+  """A fact can record who stated it and how they knew. Rules run \
+  backward when you ask and forward when a fact arrives. Every \
+  conclusion keeps the rule and the facts behind it, so you can always \
+  ask why.""",
+  """Give it to a language model as memory. Or let it check the logic \
+  a model writes, then run it.""",
 ]
 
 [loop]
-title = "A model and the engine, working together"
-return = "The model reads the why, and its next proposal starts from it."
+title = "A model proposes. The engine checks."
+return = "The model reads the reason and builds its next proposal on it."
 
 [[loop.steps]]
 title = "A model proposes a rule"
@@ -41,7 +44,7 @@ meta = "observed by sensor-12, since 10 February"
 [[loop.steps]]
 title = "The rule fires forward"
 code = "(at-risk pump-7)"
-meta = "derived in the commit's wake, with no rerun of the whole rule set"
+meta = "derived right after the commit; only rules that read flooded run"
 
 [[loop.steps]]
 title = "It says why"
@@ -54,34 +57,35 @@ because = [
 
 [[does]]
 title = "Reasons both ways"
-text = """Compiled Prolog with tabling for questions; rules that run forward \
-from each commit for consequences."""
+text = """Ask a question and Prolog works back to the answer. Tabling \
+keeps recursive rules from looping. Commit a fact and the rules that \
+read it run forward."""
 
 [[does]]
 title = "Acts"
-text = """Productions and clock thresholds turn conclusions into actions as \
-soon as they are derived."""
+text = """A production fires when its conditions become true. A clock \
+threshold fires when time alone makes them true."""
 
 [[does]]
 title = "Explains"
-text = """Every derived fact keeps its derivation: the rule, the facts it \
-rests on, and who stated them."""
+text = """Each conclusion links to its rule, the rule's version, and \
+every fact it used."""
 
 [[does]]
 title = "Keeps its ontology"
-text = """Value, cardinality, domain, range and uniqueness constraints are \
-checked at commit, not afterwards."""
+text = """Constraints run inside the transaction. A write that breaks \
+one never lands."""
 
 # A way in shows only once its page exists.
 [[ways]]
 title = "Try it"
 page = "/try"
-text = "The graph, a rule that acts, and an agent's memory, in about twenty minutes."
+text = "Query a graph, watch a rule fire, and give an agent a memory. About twenty minutes."
 
 [[ways]]
 title = "Concepts"
 page = "/concepts"
-text = "The graph, its rules and what it remembers, explained without Lisp."
+text = "How the engine works, explained without Lisp."
 
 [[ways]]
 title = "Docs"
@@ -93,6 +97,6 @@ text = "The developer's manual, the rules guide and the API reference."
 [libraries]
 cl-llm = "Agent memory, tools and retrieval"
 cl-temporal-extent = "Time you only partly know"
-vivace-cabinet = "A key-value store from the engine's parts"
+vivace-cabinet = "The engine's storage, as a key-value store"
 cl-mcp = "MCP servers and clients; a fork of Abhijit Rao's"
 cl-mcp-server = "A Lisp REPL for agents; a fork of Abhijit Rao's"

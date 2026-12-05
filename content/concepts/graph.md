@@ -28,11 +28,12 @@ it wrote. At commit, the engine checks whether anything it read has
 changed since. If it has, the transaction rolls back and runs again.
 After repeated conflicts it runs alone.
 
-In the engine's own benchmark, on a 30-core Xeon virtual machine, one
-thread commits about 2,000 single-insert transactions a second. Sixteen
-or 64 threads writing to the same graph commit about 1,000 a second
-between them. Commits take turns at the moment of commit, so more
-writers don't add throughput.
+In the engine's own benchmark, on a quiet server with two Xeon Silver
+processors, one thread commits about 4,000 single-insert transactions
+a second. Sixteen threads writing to the same graph commit about 1,400
+a second between them, and 64 about 1,200. Commits take turns at the
+moment of commit, so extra writers wait their turn instead of adding
+throughput.
 
 The check compares the records each transaction touched. Two that
 touch different records never conflict, even when together they break
@@ -66,8 +67,8 @@ paths, clustering and maximum flow directly.
 
 Without an index, finding a pump by its name means looking at every
 pump. An index goes straight to it. Among 20,000 vertices, an indexed
-lookup takes about 32 microseconds. The same lookup by scanning takes
-about 50 milliseconds, some 1,500 times longer.
+lookup takes about 21 microseconds. The same lookup by scanning takes
+about 32 milliseconds, some 1,500 times longer.
 
 - **Ordered:** a value, or a range of values.
 - **Unique:** the same, and it refuses a second vertex with that

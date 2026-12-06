@@ -13,6 +13,11 @@ Notable changes to the site and its build. Format follows
   heading is "A graph database that shows its work". Concepts quotes
   three numbers from the engine's own benchmarks at 5.2.0: commit
   throughput, index lookup time, and a forward rule's delay.
+- **Built from vivace-graph 5.2.1** (#8), so Try it installs the
+  release that no longer loses committed nodes when a process is
+  killed during a hash split. The numbers in Concepts stay: the
+  engine's 5.2.1 check on the same machine agrees with the ones it
+  measured.
 
 ### Fixed
 

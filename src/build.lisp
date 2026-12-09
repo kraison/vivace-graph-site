@@ -101,11 +101,11 @@ manifest order.  YAML-QUOTE's escapes are valid JSON."
                 (words (words-from-env)) (cache (cache-dir)))
   "Build the site at ROOT from its MANIFEST: fetch every repository into
 build/src/, place pages, release notes and the API reference under
-build/content/, run Hugo into public/, highlight its code, and check
-the result. Render and check wiki Homes under build/wiki/.
-Returns the problems as strings, NIL when the site is good.
-The trap: without WORDS the word check is skipped with a
-warning; STRICT makes that a problem."
+build/content/, run Hugo into public/, highlight its code, check the
+result, and write and check each wiki Home under build/wiki/.  Returns
+the problems as strings, NIL when the site is good.  The trap: without
+WORDS the word check is skipped with a warning; STRICT makes that a
+problem."
   (let* ((root (uiop:ensure-directory-pathname
                 (uiop:ensure-absolute-pathname root (uiop:getcwd))))
          (site (read-manifest (merge-pathnames manifest root)))

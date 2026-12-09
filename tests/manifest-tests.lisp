@@ -46,6 +46,15 @@
                                   value))
       (signals manifest-error (read-manifest path)))))
 
+(test manifest-rejects-wiki-outside-the-site
+  ;; A template is pushed to a public wiki: it must come from here.
+  (dolist (value '("/etc/Home.md" "../Home.md" "wiki/../../Home.md"))
+    (with-temp-file (path (format nil "(:base-url \"https://e.org/\"
+                                       :repos ((:name \"a\" :url \"u\"
+                                                :ref \"r\" :wiki ~S)))"
+                                  value))
+      (signals manifest-error (read-manifest path)))))
+
 (test defaults-slug-from-file-name
   (with-temp-file (path *minimal-manifest*)
     (let ((pages (repo-pages (first (site-repos (read-manifest path))))))

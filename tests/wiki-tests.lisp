@@ -59,14 +59,17 @@
                         site site site site repo repo repo repo))))
           (let* ((paths (list (concatenate 'string site "nowhere/")
                               (concatenate 'string site "missing.xml")
-                              "docs/missing.md" "nope"))
+                              "docs/missing.md" "nope"
+                              "tests/README.md/"))
                  (problems
                    (check (format nil "[Nowhere](~A) [Missing](~A)~%~
                                        [File](~A/blob/v1.0.0/~A)~%~
-                                       [Tree](~A/tree/v1.0.0/~A)"
+                                       [Tree](~A/tree/v1.0.0/~A)~%~
+                                       [Slash](~A/blob/v1.0.0/~A)"
                                   (first paths) (second paths)
-                                  repo (third paths) repo (fourth paths)))))
-            (is (= 4 (length problems)))
+                                  repo (third paths) repo (fourth paths)
+                                  repo (fifth paths)))))
+            (is (= 5 (length problems)))
             (loop for problem in problems
                   for path in paths
                   do (is (uiop:string-prefix-p

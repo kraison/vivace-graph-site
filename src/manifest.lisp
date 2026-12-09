@@ -45,6 +45,18 @@ all in ALLOWED.  WHERE names the form in the message."
       (manifest-fail "~A: ~S must be a non-empty string" where key))
     value))
 
+(defun wiki-template (plist where)
+  "PLIST's :wiki, a relative path with no .. segment, or NIL if absent.
+Its file is pushed to a public wiki, so it must come from the site."
+  (when (loop for key in plist by #'cddr thereis (eq key :wiki))
+    (let ((path (required-string plist :wiki where)))
+      (when (or (char= #\/ (char path 0))
+                (member ".." (uiop:split-string path :separator "/")
+                        :test #'string=))
+        (manifest-fail "~A: :wiki must be a path inside the site, not ~S"
+                       where path))
+      path)))
+
 (defun glob-p (source)
   "True when SOURCE holds a wildcard that page placement expands: * or
 {a,b} (see WILDCARD-SEGMENT-P in content.lisp)."
@@ -82,8 +94,7 @@ all in ALLOWED.  WHERE names the form in the message."
                     (getf form :pages))
      :assets (getf form :assets)
      :changelog (getf form :changelog)
-     :wiki (when (loop for key in form by #'cddr thereis (eq key :wiki))
-             (required-string form :wiki where))
+     :wiki (wiki-template form where)
      :api (getf form :api))))
 
 (defun read-manifest (pathname)

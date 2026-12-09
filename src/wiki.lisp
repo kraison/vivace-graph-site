@@ -28,6 +28,10 @@
    :simple-calls t))
 
 (defun wiki-target-exists-p (path dir &key allow-directory)
+  "True when PATH names a file under DIR, or with ALLOW-DIRECTORY a
+directory.  A PATH ending in / names a directory, never a file."
+  (when (and (not allow-directory) (uiop:string-suffix-p path "/"))
+    (return-from wiki-target-exists-p nil))
   (let* ((target (merge-pathnames (uiop:parse-native-namestring path) dir))
          (found (or (uiop:file-exists-p target)
                     (when allow-directory

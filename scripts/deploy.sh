@@ -3,12 +3,14 @@
 # Build the site from its manifest and publish it (#4; the website
 # design's "Deploy").  In order, stopping at the first failure: a clean
 # tree, a strict build, every repository at a tag, the guide's check
-# on the build's own commits, then public/ copied to $VGSITE_DEPLOY.
+# on the build's own commits, public/ copied to $VGSITE_DEPLOY, then
+# each wiki Home the build wrote pushed to its GitHub wiki (#9).
 #
 # Usage:
 #   scripts/deploy.sh             # the guide's check in a container
 #   scripts/deploy.sh --here      # ... here (check-guide.sh --here)
-#   scripts/deploy.sh --dry-run   # all but the copy, which rsync lists
+#   scripts/deploy.sh --dry-run   # all but the copy and the wiki
+#                                 # pushes; rsync and git list them
 #
 # $VGSITE_DEPLOY is rsync's destination, HOST:DIR/, kept outside this
 # public repository; $VGSITE_WORDS is as for build.sh.
@@ -75,6 +77,10 @@ step "copy to $VGSITE_DEPLOY"
 # sees the old site or the new one, not a mix, for all but an instant.
 rsync -rlt --delete-delay --delay-updates --chmod=D755,F644 \
   ${DRY[@]+"${DRY[@]}"} "$HERE/public/" "$VGSITE_DEPLOY"
+
+step "the wikis"
+# After the copy, since a wiki Home links to the site's pages.
+scripts/push-wikis.sh ${DRYRUN:+--dry-run} "$HERE"
 
 if [ -n "$DRYRUN" ]; then
   echo "deploy.sh: dry run; nothing copied"

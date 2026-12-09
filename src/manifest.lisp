@@ -22,6 +22,7 @@
   (pages '() :type list)
   (assets '() :type list)
   (changelog nil)
+  (wiki nil)
   (api nil))
 
 (defstruct page-spec
@@ -69,17 +70,20 @@ all in ALLOWED.  WHERE names the form in the message."
      :split (getf options :split))))
 
 (defun parse-repo (form)
-  (check-keys form '(:name :url :ref :pages :assets :changelog :api)
+  (check-keys form '(:name :url :ref :pages :assets :changelog :wiki :api)
               "a repo")
-  (let ((name (required-string form :name "a repo")))
+  (let* ((name (required-string form :name "a repo"))
+         (where (format nil "repo ~A" name)))
     (make-repo
      :name name
-     :url (required-string form :url (format nil "repo ~A" name))
-     :ref (required-string form :ref (format nil "repo ~A" name))
+     :url (required-string form :url where)
+     :ref (required-string form :ref where)
      :pages (mapcar (lambda (page) (parse-page page name))
                     (getf form :pages))
      :assets (getf form :assets)
      :changelog (getf form :changelog)
+     :wiki (when (loop for key in form by #'cddr thereis (eq key :wiki))
+             (required-string form :wiki where))
      :api (getf form :api))))
 
 (defun read-manifest (pathname)

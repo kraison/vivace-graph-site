@@ -8,7 +8,7 @@
    #:manifest-error
    #:site #:site-base-url #:site-public-repos #:site-repos
    #:repo #:repo-name #:repo-url #:repo-ref #:repo-pages #:repo-assets
-   #:repo-changelog #:repo-api
+   #:repo-changelog #:repo-wiki #:repo-api
    #:page-spec #:page-spec-source #:page-spec-section #:page-spec-slug
    #:page-spec-title #:page-spec-weight #:page-spec-split
    #:find-repo
@@ -35,6 +35,8 @@
    ;; highlight
    #:highlight-lisp
    #:highlight-site
+   ;; wiki
+   #:wiki-error #:wiki-version #:render-wiki-home #:check-wiki-links
    ;; build
    #:build #:build-error
    ;; pins

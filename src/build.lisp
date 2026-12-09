@@ -72,13 +72,39 @@ manifest order.  YAML-QUOTE's escapes are valid JSON."
                      (yaml-quote (repo-ref repo)) (yaml-quote sha)))
     (format s "]}~%")))
 
+(defun build-wiki-home (root site repo public src-dir)
+  "Write REPO's wiki Home and return its problems."
+  (let* ((name (repo-name repo))
+         (path (repo-wiki repo))
+         (template (merge-pathnames path root))
+         (output (format nil "build/wiki/~A/Home.md" name))
+         (ref (repo-ref repo))
+         (site-url (site-base-url site))
+         (repo-url (repo-url repo)))
+    (unless (uiop:file-exists-p template)
+      (return-from build-wiki-home
+        (list (format nil "site.sexp: repo ~A: no wiki template ~A"
+                      name path))))
+    (handler-case
+        (let ((text (render-wiki-home
+                     (uiop:read-file-string template :external-format :utf-8)
+                     :version (wiki-version ref) :tag ref
+                     :site site-url :repo repo-url)))
+          (write-content-file root output text)
+          (check-wiki-links text :label output :site-url site-url
+                            :repo-url repo-url :ref ref :public-dir public
+                            :src-dir src-dir))
+      (wiki-error (e)
+        (list (format nil "site.sexp: repo ~A: ~A" name e))))))
+
 (defun build (&key (manifest "site.sexp") (root ".") strict
                 (words (words-from-env)) (cache (cache-dir)))
   "Build the site at ROOT from its MANIFEST: fetch every repository into
 build/src/, place pages, release notes and the API reference under
 build/content/, run Hugo into public/, highlight its code, and check
-the result.  Returns the problems as strings, NIL when the site is
-good.  The trap: without WORDS the word check is skipped with a
+the result. Render and check wiki Homes under build/wiki/.
+Returns the problems as strings, NIL when the site is good.
+The trap: without WORDS the word check is skipped with a
 warning; STRICT makes that a problem."
   (let* ((root (uiop:ensure-directory-pathname
                 (uiop:ensure-absolute-pathname root (uiop:getcwd))))
@@ -91,6 +117,7 @@ warning; STRICT makes that a problem."
          (public (merge-pathnames "public/" root))
          (published (make-hash-table :test 'equal))
          (shas '()))
+    (clean-directory (merge-pathnames "wiki/" build-dir))
     (ensure-directories-exist src-root)
     ;; Every source first: an API child needs all of them on its
     ;; registry, and a page may link to another repository's page.
@@ -139,6 +166,13 @@ warning; STRICT makes that a problem."
                   problems)
             (format *error-output* "~&warning: VGSITE_WORDS is not set; ~
                                     the word check was skipped.~%")))
+      (setf problems
+            (nconc problems
+                   (loop for repo in (site-repos site)
+                         when (repo-wiki repo)
+                           append (build-wiki-home
+                                   root site repo public
+                                   (repo-src-dir src-root repo)))))
       (dolist (problem problems)
         (format *error-output* "~&~A~%" problem))
       problems)))

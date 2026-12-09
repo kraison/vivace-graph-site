@@ -1,6 +1,7 @@
 # vivace-graph-site architecture
 
-Drawn from `main` at `c45ec26`, 2026-12-04. The figures are SVGs drawn by
+Drawn from `main` at `c45ec26`, 2026-12-04, with the wiki steps (#9)
+added on 2026-12-09. The figures are SVGs drawn by
 `docs/architecture/figures.py`, with every box placed by hand, using
 the shared helpers in `svgfig.py` (vendored from the diagrams skill, by
 way of kraison/vivace-graph). When a change alters what the figure
@@ -18,8 +19,9 @@ each and extracts it at a SHA into build/src/; place-pages,
 release-notes and a child SBCL per repository write generated content;
 Hugo builds public/ from it and the hand-written pages; check-site
 reports what must be fixed, and in a strict build a file:// URL too;
-highlight-site colours the code in public/ before the
-checks.](architecture/pipeline.svg)
+highlight-site colours the code in public/ before the checks; a wiki
+template is filled into build/wiki/ and its links
+checked.](architecture/pipeline.svg)
 
 `scripts/build.sh` checks Hugo's version and runs `vgsite:build`
 (`src/build.lisp`), which goes through these steps in order:
@@ -64,6 +66,13 @@ checks.](architecture/pipeline.svg)
   home page, since Hugo only warns when it finds no layouts.
   It reads `index.json` for the words as well. `build/build-info.sexp`
   records each repository's SHA.
+- **Wiki Homes** (`src/wiki.lisp`, #9). A repository whose manifest
+  entry names a `:wiki` template, such as `wiki/vivace-graph/Home.md`,
+  gets its GitHub wiki's Home written to `build/wiki/<name>/Home.md`,
+  with the release, the site's URL and the repository's URL filled in.
+  Its links to the site must name a page in `public/`, and its links
+  into the repository at the tag a file in `build/src/<name>/`; a
+  broken one is a problem like any other.
 
 ## The guide's check
 
@@ -98,9 +107,9 @@ Ubuntu runner.
 
 ![Publishing: scripts/deploy.sh refuses a dirty tree, builds strictly,
 refuses a ref that is not a tag, runs the guide's check on the commits
-the build recorded, and only then copies public/ over SSH into the
-directory the web server's alias serves beside
-WordPress.](architecture/publish.svg)
+the build recorded, copies public/ over SSH into the directory the web
+server's alias serves beside WordPress, and then pushes each wiki Home
+the build wrote to its GitHub wiki.](architecture/publish.svg)
 
 `scripts/deploy.sh` is the one command that publishes, and it stops at
 the first step that fails:
@@ -117,12 +126,17 @@ the first step that fails:
 - **The copy:** rsync sends `public/` to `$VGSITE_DEPLOY`, a
   `HOST:DIR/` kept outside this repository, and holds deletions and
   renames until every file has arrived.
+- **The wikis** (#9), after the copy, since a Home links to the site:
+  `scripts/push-wikis.sh` clones each wiki that has a Home in
+  `build/wiki/` (the repository's URL plus `.wiki.git`), and commits
+  and pushes the Home only when it differs. A dry run shows the change
+  instead.
 
 On the web server, an `Alias /vivace-graph/` in the HTTPS virtual host
 serves that directory as static files; WordPress keeps its own
 document root, and the wordmark font comes from it. The figure leaves
 out the build's own steps, drawn above.
 
-*Drawn from:* `scripts/deploy.sh`, `src/checks.lisp` (`check-site`'s
-`:strict`), `src/build.lisp`, and the web server's virtual host as
-applied on 2026-12-04.
+*Drawn from:* `scripts/deploy.sh`, `scripts/push-wikis.sh`,
+`src/checks.lisp` (`check-site`'s `:strict`), `src/build.lisp`, and the
+web server's virtual host as applied on 2026-12-04.

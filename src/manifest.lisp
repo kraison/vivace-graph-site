@@ -22,6 +22,7 @@
   (pages '() :type list)
   (assets '() :type list)
   (changelog nil)
+  (wiki nil)
   (api nil))
 
 (defstruct page-spec
@@ -43,6 +44,18 @@ all in ALLOWED.  WHERE names the form in the message."
     (unless (and (stringp value) (plusp (length value)))
       (manifest-fail "~A: ~S must be a non-empty string" where key))
     value))
+
+(defun wiki-template (plist where)
+  "PLIST's :wiki, a relative path with no .. segment, or NIL if absent.
+Its file is pushed to a public wiki, so it must come from the site."
+  (when (loop for key in plist by #'cddr thereis (eq key :wiki))
+    (let ((path (required-string plist :wiki where)))
+      (when (or (char= #\/ (char path 0))
+                (member ".." (uiop:split-string path :separator "/")
+                        :test #'string=))
+        (manifest-fail "~A: :wiki must be a path inside the site, not ~S"
+                       where path))
+      path)))
 
 (defun glob-p (source)
   "True when SOURCE holds a wildcard that page placement expands: * or
@@ -69,17 +82,19 @@ all in ALLOWED.  WHERE names the form in the message."
      :split (getf options :split))))
 
 (defun parse-repo (form)
-  (check-keys form '(:name :url :ref :pages :assets :changelog :api)
+  (check-keys form '(:name :url :ref :pages :assets :changelog :wiki :api)
               "a repo")
-  (let ((name (required-string form :name "a repo")))
+  (let* ((name (required-string form :name "a repo"))
+         (where (format nil "repo ~A" name)))
     (make-repo
      :name name
-     :url (required-string form :url (format nil "repo ~A" name))
-     :ref (required-string form :ref (format nil "repo ~A" name))
+     :url (required-string form :url where)
+     :ref (required-string form :ref where)
      :pages (mapcar (lambda (page) (parse-page page name))
                     (getf form :pages))
      :assets (getf form :assets)
      :changelog (getf form :changelog)
+     :wiki (wiki-template form where)
      :api (getf form :api))))
 
 (defun read-manifest (pathname)

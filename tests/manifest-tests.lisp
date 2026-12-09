@@ -25,10 +25,35 @@
       (is (equal "lib" (repo-name repo)))
       (is (equal "main" (repo-ref repo)))
       (is (equal "CHANGELOG.md" (repo-changelog repo)))
+      (is (null (repo-wiki repo)))
       (is (= 3 (length (repo-pages repo))))
       (is (equal "libraries/lib"
                  (page-spec-section (first (repo-pages repo)))))
       (is (eq repo (find-repo site "lib"))))))
+
+(test manifest-reads-wiki-template
+  (with-temp-file (path "(:base-url \"https://e.org/\"
+                          :repos ((:name \"a\" :url \"u\" :ref \"r\"
+                                   :wiki \"wiki/a/Home.md\")))")
+    (is (string= "wiki/a/Home.md"
+                 (repo-wiki (find-repo (read-manifest path) "a"))))))
+
+(test manifest-rejects-invalid-wiki-template
+  (dolist (value '(42 "" nil))
+    (with-temp-file (path (format nil "(:base-url \"https://e.org/\"
+                                       :repos ((:name \"a\" :url \"u\"
+                                                :ref \"r\" :wiki ~S)))"
+                                  value))
+      (signals manifest-error (read-manifest path)))))
+
+(test manifest-rejects-wiki-outside-the-site
+  ;; A template is pushed to a public wiki: it must come from here.
+  (dolist (value '("/etc/Home.md" "../Home.md" "wiki/../../Home.md"))
+    (with-temp-file (path (format nil "(:base-url \"https://e.org/\"
+                                       :repos ((:name \"a\" :url \"u\"
+                                                :ref \"r\" :wiki ~S)))"
+                                  value))
+      (signals manifest-error (read-manifest path)))))
 
 (test defaults-slug-from-file-name
   (with-temp-file (path *minimal-manifest*)

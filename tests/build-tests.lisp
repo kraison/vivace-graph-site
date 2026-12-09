@@ -33,13 +33,14 @@ in one commit on main.  Returns its file:// URL."
              (uiop:native-namestring root))))))
 
 (defun write-build-root (root alpha-url beta-url
-                         &key broken pages manual folders files)
+                         &key broken pages manual folders files wiki)
   "Lay out a site at ROOT: this checkout's hugo.toml and theme, a home
 page, PAGES (an alist of content path and text), and a manifest naming
 ALPHA-URL and BETA-URL.  With BROKEN, the home page links to a page that
 does not exist; with MANUAL, alpha's manual is split into docs/manual/;
 with FOLDERS, alpha's tutorials/ and how-to/ globs are listed, in that
-order.  FILES is an alist of root-relative path and text, written last."
+order. WIKI adds alpha's wiki template to the manifest.
+FILES is an alist of root-relative path and text, written last."
   (ensure-directories-exist root)
   (uiop:copy-file (asdf:system-relative-pathname :vgsite "hugo.toml")
                   (merge-pathnames "hugo.toml" root))
@@ -64,7 +65,8 @@ order.  FILES is an alist of root-relative path and text, written last."
                                  :slug \"_index\" :title \"alpha\")
                   (\"docs/a.md\" :section \"libraries/alpha\")~@[
                   ~A~])
-          :changelog \"CHANGELOG.md\"
+          :changelog \"CHANGELOG.md\"~:[~;
+          :wiki \"wiki/alpha/Home.md\"~]
           :api (:systems (\"alpha-sample\") :packages (\"ALPHA-SAMPLE\")))
          (:name \"beta\" :url ~S :ref \"main\"
           :pages ((\"README.md\" :section \"libraries/beta\"
@@ -82,7 +84,7 @@ order.  FILES is an alist of root-relative path and text, written last."
                          " :section \"libraries/alpha/tutorials\")"
                          " (\"docs/how-to/*.md\""
                          " :section \"libraries/alpha/how-to\")")))
-           beta-url)))
+           wiki beta-url)))
 
 (defparameter *fixture-manual*
   (format nil "#+TITLE: The Manual~%#+AUTHOR: Ada Writer~%~%Preface.~%~%~
@@ -93,11 +95,11 @@ order.  FILES is an alist of root-relative path and text, written last."
   "Alpha's manual: two parts, three chapters, by Ada Writer.")
 
 (defmacro with-build-fixture ((root alpha beta cache
-                               &key broken pages manual folders files)
+                               &key broken pages manual folders files wiki)
                               &body body)
   "Bind ROOT to a site root over two fixture repositories, whose
 directories are ALPHA and BETA, and CACHE to an empty fetch cache.
-BROKEN, PAGES, MANUAL, FOLDERS and FILES are passed to WRITE-BUILD-ROOT."
+BROKEN, PAGES, MANUAL, FOLDERS, FILES and WIKI pass to WRITE-BUILD-ROOT."
   (let ((tmp (gensym "TMP")))
     `(with-temp-dir (,tmp)
        (let* ((,root (merge-pathnames "site/" ,tmp))
@@ -128,7 +130,7 @@ BROKEN, PAGES, MANUAL, FOLDERS and FILES are passed to WRITE-BUILD-ROOT."
            ,beta
            `(("README.md" . ,(format nil "# beta~%~%Hello.~%"))))
           :broken ,broken :pages ,pages :manual ,manual
-          :folders ,folders :files ,files)
+          :folders ,folders :files ,files :wiki ,wiki)
          ,@body))))
 
 (defun public-file (root path)
@@ -188,6 +190,29 @@ BROKEN, PAGES, MANUAL, FOLDERS and FILES are passed to WRITE-BUILD-ROOT."
   (with-build-fixture (root alpha beta cache :broken t)
     (let ((problems (vgsite:build :root root :cache cache :words nil)))
       (is (some (lambda (p) (search "broken link" p)) problems)))))
+
+(test build-writes-wiki-home
+  (with-build-fixture (root alpha beta cache :wiki t
+                       :files '(("wiki/alpha/Home.md"
+                                 . "[{{version}}]({{site}}) {{tag}} {{repo}}")))
+    (is (null (vgsite:build :root root :cache cache :words nil)))
+    (let ((text (uiop:read-file-string
+                 (merge-pathnames "build/wiki/alpha/Home.md" root)
+                 :external-format :utf-8)))
+      (is (string= (format nil "[main](~A) main file://~A"
+                           "https://www.chatsubolabs.com/vivace-graph/"
+                           (uiop:native-namestring alpha))
+                   text)))))
+
+(test build-reports-broken-wiki-link
+  (with-build-fixture (root alpha beta cache :wiki t
+                       :files '(("wiki/alpha/Home.md"
+                                 . "[Missing]({{site}}nowhere/)")))
+    (let ((problems (vgsite:build :root root :cache cache :words nil)))
+      (is (equal (list (concatenate
+                        'string "build/wiki/alpha/Home.md: no page for "
+                        "https://www.chatsubolabs.com/vivace-graph/nowhere/"))
+                 problems)))))
 
 (test strict-build-needs-a-word-list
   (with-build-fixture (root alpha beta cache)

@@ -29,6 +29,7 @@
                                    :weight 50))
    :assets ("docs/architecture/*.svg")
    :changelog "CHANGELOG.md"
+   :wiki "wiki/vivace-graph/Home.md"
    :api (:systems ("graph-db" "graph-db/spacetime" "graph-db/rules")
          :packages ("GRAPH-DB" "GRAPH-DB.QUERY" "GRAPH-DB.SPACETIME"
                     "GRAPH-DB.RULES")))

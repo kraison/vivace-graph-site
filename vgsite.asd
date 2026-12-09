@@ -39,7 +39,8 @@ docs into Hugo content, and checks the site Hugo builds."
                (:file "highlight-tests")
                (:file "pins-tests")
                (:file "guide-tests")
-               (:file "build-tests"))
+               (:file "build-tests")
+               (:file "wiki-push-tests"))
   :perform (test-op (op c)
              (unless (symbol-call :fiveam :run!
                                   (find-symbol "VGSITE-TESTS"

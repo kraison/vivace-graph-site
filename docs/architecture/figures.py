@@ -32,10 +32,21 @@ def fig_pipeline():
             "write generated content; Hugo builds public/ from it and the "
             "hand-written pages and theme; highlight-site colours its Lisp "
             "and Prolog in place; check-site reports what must be fixed, "
-            "and in a strict build a file:// URL too.")
+            "and in a strict build a file:// URL too. A wiki template is "
+            "filled into build/wiki/ and its links checked.")
     # inputs
     f.box(20, 30, 170, 58, "site.sexp",
           ["repositories, refs, pages"], kind="note")
+    # the wiki Home (#9), in column 2's free rows
+    f.box(20, 222, 170, 58, "wiki/NAME/Home.md",
+          ["templates, in this repo"], kind="note")
+    f.box(240, 212, 190, 78, "wiki Home",
+          ["the template filled in;", "its links checked against",
+           "public/ and build/src/"], kind="live")
+    f.edge([(190, 251), (240, 251)])
+    f.cyl(240, 316, 190, 60, "build/wiki/", ["one Home per wiki"],
+          kind="store")
+    f.edge([(335, 290), (335, 316)])
     f.box(20, 400, 170, 62, "$VGSITE_WORDS",
           ["word lists kept", "outside this repository"], kind="note")
     # fetch
@@ -148,17 +159,20 @@ def fig_guide():
 # with 30 gaps.  Row 3 (y 320): the web server, a host box x 520..980,
 # with Apache on the left so readers come in from outside it.
 def fig_publish():
-    f = Fig("pb", 1000, 450,
+    f = Fig("pb", 1190, 450,
             "Publishing: scripts/deploy.sh refuses a dirty tree, builds "
             "strictly, refuses a ref that is not a tag, runs the guide's "
-            "check on the commits the build recorded, and only then copies "
-            "public/ over SSH into the directory the web server's alias "
-            "serves beside WordPress.")
+            "check on the commits the build recorded, copies public/ over "
+            "SSH into the directory the web server's alias serves beside "
+            "WordPress, and then pushes each wiki Home the build wrote to "
+            "its GitHub wiki.")
     f.cyl(420, 26, 350, 66, "build/data/build.json",
           ["each repository's ref and SHA, as built"], kind="store")
     f.box(800, 30, 160, 58, "$VGSITE_DEPLOY",
           ["HOST:DIR/, kept outside", "this repository"], kind="note")
-    f.rect(20, 120, 960, 124, "rg", rx=8)
+    f.cyl(990, 26, 160, 66, "build/wiki/",
+          ["each Home, as built"], kind="store")
+    f.rect(20, 120, 1150, 124, "rg", rx=8)
     f.label(34, 138, "scripts/deploy.sh, in order, stopping at the first "
             "failure")
     f.box(40, 150, 160, 62, "a clean tree",
@@ -171,8 +185,16 @@ def fig_publish():
           ["the guide, on the", "build's own commits"], kind="halt")
     f.box(800, 150, 160, 62, "rsync",
           ["deletions and renames", "held until the end"], kind="live")
-    for x in (200, 390, 580, 770):
+    f.box(990, 150, 160, 62, "push-wikis.sh",
+          ["each Home, pushed only", "when it differs"], kind="halt")
+    for x in (200, 390, 580, 770, 960):
         f.edge([(x, 181), (x + 30, 181)])
+    f.edge([(1070, 92), (1070, 150)])
+    # the GitHub wiki
+    f.box(990, 326, 160, 58, "GitHub wiki",
+          ["REPO.wiki.git, Home.md"], kind="open")
+    f.edge([(1070, 212), (1070, 326)])
+    f.label(1078, 270, "git push")
     f.edge([(310, 150), (310, 59), (420, 59)])
     f.label(318, 52, "writes")
     f.edge([(500, 92), (500, 150)])

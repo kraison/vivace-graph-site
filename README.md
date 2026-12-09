@@ -121,7 +121,7 @@ guide/1-graph.lisp`, read every line it prints, and save that as the
 
 ## Deploying
 
-    scripts/deploy.sh --dry-run   # everything but the copy
+    scripts/deploy.sh --dry-run   # everything but the copy and pushes
     scripts/deploy.sh             # publish
 
 One command builds from the manifest and publishes, stopping at the
@@ -132,6 +132,14 @@ the build resolved (`--here` runs it without a container). Then
 outside this repository, beside the word lists. rsync 3 is needed for
 `--delay-updates`; macOS's own `openrsync` lacks it.
 
+Last, `scripts/push-wikis.sh` brings each GitHub wiki the manifest
+names up to the release just published (#9). The build fills the
+template, such as `wiki/vivace-graph/Home.md`, with the release and the
+site's links, and checks those links; the script pushes the result to
+the wiki's Home when it differs. So a deploy needs push access to the
+wiki, and an edit made on the wiki itself is replaced at the next
+deploy: change the template instead.
+
 Deploys run on one build host, not a laptop. Its wrapper sets both
 variables, and the private infra repository's notes say which host it is
 and how to run it.
@@ -141,8 +149,10 @@ and how to run it.
 Add an entry to `site.sexp`'s `:repos`: its `:name`, `:url` and `:ref`,
 then `:pages`, each a source path or a glob with a `:section` (and
 optionally `:slug`, `:title`, `:weight` and `:split :chapters`), plus
-`:assets` for images, `:changelog` for release notes, and `:api` with
-the `:systems` to load and the `:packages` to document. If its pages
+`:assets` for images, `:changelog` for release notes, `:api` with
+the `:systems` to load and the `:packages` to document, and `:wiki`
+with the path of a template for its GitHub wiki's Home. A template may
+use `{{version}}`, `{{tag}}`, `{{site}}` and `{{repo}}`. If its pages
 link to it on GitHub, add its name to `:public-repos`.
 
 ## Tests

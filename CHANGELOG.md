@@ -5,6 +5,15 @@ Notable changes to the site and its build. Format follows
 
 ## [Unreleased]
 
+### Added
+
+- **The deploy keeps the GitHub wiki current** (#9). vivace-graph's
+  wiki Home was last written for 4.1.0. Now the build fills
+  `wiki/vivace-graph/Home.md` with the release and links to the site,
+  checks every link, and `scripts/push-wikis.sh` pushes it to the wiki
+  after the copy when it differs. A manifest entry names its template
+  with `:wiki`.
+
 ### Changed
 
 - **The site's own pages in a plainer voice** (#7): the home page,

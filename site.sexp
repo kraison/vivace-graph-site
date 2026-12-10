@@ -12,7 +12,7 @@
  :repos
  ((:name "vivace-graph"
    :url "https://github.com/kraison/vivace-graph"
-   :ref "v5.2.1"
+   :ref "v5.3.1"
    :pages (("README.md" :section "docs" :slug "_index"
                         :title "VivaceGraph")
            ;; Split: a section of its own at docs/manual/.

@@ -16,6 +16,9 @@ Notable changes to the site and its build. Format follows
 
 ### Changed
 
+- **vivace-graph at 5.3.1.** The manifest's ref moves from `v5.2.1` to
+  `v5.3.1`, so the docs, the API reference, the release notes and the
+  wiki's Home follow the release; 5.3.0 is covered with it.
 - **The site's own pages in a plainer voice** (#7): the home page,
   Concepts, Try it and the section intros lead with the problem, in
   short active sentences, by the rules in `docs/voice.md`. The home
